@@ -2,15 +2,15 @@ class Horse {
     constructor(x, y) {
         this.x = x;
         this.y = y;
-        this.speed = 320; // Mais rápido na v0.2
+        this.speed = 320;
         this.animTimer = 0;
         this.animFrame = 0;
+        this.isMounted = false;
     }
 
     update(dt, isMoving, mounted) {
         if (isMoving) {
             this.animTimer += dt;
-            // Se estiver montado, as pernas se movem mais rápido
             const animSpeed = mounted ? 0.1 : 0.2;
             if (this.animTimer > animSpeed) {
                 this.animTimer = 0;
@@ -27,19 +27,21 @@ class Horse {
         
         ctx.save();
 
+        // Inverte o desenho em torno da posição do cavalo se estiver indo para a esquerda
+        let flip = 1;
+        if (playerDir === 'left') flip = -1;
+
+        // Move o ponto de origem para o cavalo, aplica o flip, e desenha
+        ctx.translate(sx, sy);
+        ctx.scale(flip, 1);
+        ctx.translate(-sx, -sy);
+
         // Sombra
         ctx.fillStyle = 'rgba(0,0,0,0.4)';
         ctx.beginPath();
         ctx.ellipse(sx, sy + 22, 32, 10, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Define o sentido do cavalo baseado na direção do jogador
-        let flip = 1;
-        if (playerDir === 'left') flip = -1;
-
-        ctx.scale(flip, 1); // Inverte o eixo X se estiver indo pra esquerda
-
-        // Animação das pernas
         const legOff1 = (this.animFrame === 1 || this.animFrame === 3) ? 4 : 0;
         const legOff2 = (this.animFrame === 1 || this.animFrame === 3) ? -4 : 0;
 
@@ -54,7 +56,7 @@ class Horse {
         ctx.ellipse(sx, sy, 26, 18, 0, 0, Math.PI * 2);
         ctx.fill();
         
-        // Detalhe do pelo (barriga mais clara)
+        // Barriga mais clara
         ctx.fillStyle = '#8a542e';
         ctx.beginPath();
         ctx.ellipse(sx, sy + 6, 20, 10, 0, 0, Math.PI * 2);
@@ -82,7 +84,7 @@ class Horse {
         ctx.ellipse(sx + 42, sy - 16, 4, 5, -0.3, 0, Math.PI * 2);
         ctx.fill();
 
-        // Olho do cavalo
+        // Olho
         ctx.fillStyle = '#000';
         ctx.beginPath();
         ctx.arc(sx + 34, sy - 23, 2, 0, Math.PI * 2);
@@ -111,14 +113,13 @@ class Horse {
         ctx.quadraticCurveTo(sx - 40, sy - 2 + legOff1, sx - 38, sy + 15);
         ctx.stroke();
 
-        // Sela (se estiver montado)
+        // Sela
         if (this.isMounted) {
             ctx.fillStyle = '#8b4513';
             ctx.fillRect(sx - 10, sy - 14, 20, 6);
             ctx.fillStyle = '#d4a017';
             ctx.fillRect(sx - 2, sy - 14, 4, 6);
             
-            // Estribo
             ctx.strokeStyle = '#aaa';
             ctx.lineWidth = 2;
             ctx.beginPath();
