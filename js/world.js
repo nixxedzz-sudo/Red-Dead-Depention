@@ -15,28 +15,48 @@ const rocks = [];
 const grassTufts = [];
 
 function generateScenery() {
-    // Tipos de casas variadas
     const houseTypes = [
-        { w: 120, h: 100, color: '#8b6b3d', roof: '#5a3a1e' }, // Padrão
-        { w: 100, h: 90, color: '#a67c52', roof: '#6b4320' },  // Menor
-        { w: 140, h: 110, color: '#7a5c3a', roof: '#4a2e15' }, // Celeiro
-        { w: 90, h: 85, color: '#94714a', roof: '#3a2010' }    // Cabana
+        { w: 120, h: 100, color: '#8b6b3d', roof: '#5a3a1e' },
+        { w: 100, h: 90, color: '#a67c52', roof: '#6b4320' },
+        { w: 140, h: 110, color: '#7a5c3a', roof: '#4a2e15' },
+        { w: 90, h: 85, color: '#94714a', roof: '#3a2010' }
     ];
 
-    // Distribuir casas pela cidade
-    for (let i = 0; i < 15; i++) {
+    // Gera 15 casas garantindo que não nasçam na água ou muito perto dela
+    let housesPlaced = 0;
+    while (housesPlaced < 15) {
         const type = houseTypes[Math.floor(Math.random() * houseTypes.length)];
-        houses.push({
-            x: 300 + Math.random() * 1500,
-            y: 300 + Math.random() * 1500,
-            w: type.w,
-            h: type.h,
-            color: type.color,
-            roof: type.roof
-        });
+        const hx = 300 + Math.random() * 1500;
+        const hy = 300 + Math.random() * 1500;
+
+        // Verifica colisão com a água (com uma margem de 50px de segurança)
+        const inWater = waterAreas.some(w => 
+            hx - 50 < w.x + w.w && 
+            hx + type.w + 50 > w.x && 
+            hy - 50 < w.y + w.h && 
+            hy + type.h + 50 > w.y
+        );
+
+        // Verifica se não está colidindo com outra casa
+        const overlapsHouse = houses.some(h => 
+            hx < h.x + h.w + 30 && hx + type.w + 30 > h.x &&
+            hy < h.y + h.h + 30 && hy + type.h + 30 > h.y
+        );
+
+        if (!inWater && !overlapsHouse) {
+            houses.push({
+                x: hx,
+                y: hy,
+                w: type.w,
+                h: type.h,
+                color: type.color,
+                roof: type.roof
+            });
+            housesPlaced++;
+        }
     }
 
-    // Árvores (Mais variadas)
+    // Árvores
     for (let i = 0; i < 200; i++) {
         const x = Math.random() * WORLD.width;
         const y = Math.random() * WORLD.height;
@@ -61,7 +81,7 @@ function generateScenery() {
         if (!inWater && !nearHouse) rocks.push({ x, y, size: 6 + Math.random() * 12 });
     }
 
-    // Tufos de grama (muito mais e espalhados)
+    // Grama
     for (let i = 0; i < 800; i++) {
         grassTufts.push({ x: Math.random() * WORLD.width, y: Math.random() * WORLD.height });
     }
