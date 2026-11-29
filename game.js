@@ -1,33 +1,30 @@
 // ==========================================
-// FAROESTE 0.1 - Jogo simples estilo Red Dead
+// FAROESTE 0.1 - Correções v0.1.1
 // ==========================================
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const staminaFill = document.getElementById('stamina-fill');
 
-// Configuração do mundo
 const WORLD = {
     width: 3000,
     height: 3000,
     tileSize: 64
 };
 
-// Câmera
 const camera = { x: 0, y: 0 };
 
-// Estado do jogo
 const state = {
     keys: {},
     mounted: false,
     stamina: 100,
     maxStamina: 100,
     running: false,
-    time: 0
+    time: 0 // O tempo agora vai rodar sempre no loop principal
 };
 
 // ==========================================
-// CLASSE JOGADOR
+// CLASSE JOGADOR (Melhorado o visual)
 // ==========================================
 class Player {
     constructor(x, y) {
@@ -37,7 +34,7 @@ class Player {
         this.height = 40;
         this.speed = 180;
         this.runSpeed = 320;
-        this.facing = 1; // 1 = direita, -1 = esquerda
+        this.facing = 1;
         this.animTimer = 0;
         this.animFrame = 0;
     }
@@ -57,7 +54,6 @@ class Player {
         if (state.mounted) speed = horse.speed;
         if (wantRun) speed = this.runSpeed;
 
-        // Consumo/regeneração de stamina
         if (wantRun) {
             state.stamina = Math.max(0, state.stamina - 30 * dt);
         } else {
@@ -71,7 +67,6 @@ class Player {
             this.x += dx * speed * dt;
             this.y += dy * speed * dt;
 
-            // Limites do mundo
             this.x = Math.max(20, Math.min(WORLD.width - 20, this.x));
             this.y = Math.max(20, Math.min(WORLD.height - 20, this.y));
 
@@ -84,10 +79,10 @@ class Player {
             this.animFrame = 0;
         }
 
-        // Se montado, cavalo segue o jogador
+        // Correção do Cavalo: Atualiza a posição do cavalo junto com o jogador
         if (state.mounted) {
             horse.x = this.x;
-            horse.y = this.y + 10;
+            horse.y = this.y;
         }
     }
 
@@ -96,40 +91,70 @@ class Player {
         const sy = this.y - camY;
 
         ctx.save();
+        
         // Sombra
         ctx.fillStyle = 'rgba(0,0,0,0.35)';
         ctx.beginPath();
         ctx.ellipse(sx, sy + 20, 16, 6, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Pernas (animação simples)
+        // Se estiver montado, desenha o jogador mais para cima
+        const drawY = state.mounted ? sy - 15 : sy;
+
+        // Pernas (animação)
         const legOffset = (this.animFrame === 1 || this.animFrame === 3) ? 3 : 0;
 
         // Corpo (casaco marrom)
         ctx.fillStyle = '#5c3a1e';
-        ctx.fillRect(sx - 12, sy - 8, 24, 26);
+        ctx.fillRect(sx - 12, drawY - 8, 24, 26);
 
         // Cinto
         ctx.fillStyle = '#3a2410';
-        ctx.fillRect(sx - 12, sy + 10, 24, 4);
+        ctx.fillRect(sx - 12, drawY + 10, 24, 4);
+        
+        // Fivela do cinto (dourada)
+        ctx.fillStyle = '#d4a017';
+        ctx.fillRect(sx - 3, drawY + 10, 6, 4);
 
-        // Cabeça
+        // Cabeça (Pele)
         ctx.fillStyle = '#e8b88a';
         ctx.beginPath();
-        ctx.arc(sx, sy - 16, 10, 0, Math.PI * 2);
+        ctx.arc(sx, drawY - 16, 10, 0, Math.PI * 2);
         ctx.fill();
+
+        // Rosto (Olhos e bigode para não parecer de costas)
+        ctx.fillStyle = '#1a1a1a';
+        ctx.fillRect(sx - 5, drawY - 18, 2, 3); // Olho esquerdo
+        ctx.fillRect(sx + 3, drawY - 18, 2, 3); // Olho direito
+        ctx.fillStyle = '#4a2a10';
+        ctx.fillRect(sx - 5, drawY - 12, 10, 2); // Bigode
+
+        // Lenço no pescoço (detalhe)
+        ctx.fillStyle = '#a02c2c';
+        ctx.fillRect(sx - 8, drawY - 6, 16, 4);
 
         // Chapéu de cowboy
         ctx.fillStyle = '#4a2a10';
         ctx.beginPath();
-        ctx.ellipse(sx, sy - 22, 16, 5, 0, 0, Math.PI * 2);
+        ctx.ellipse(sx, drawY - 22, 16, 5, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillRect(sx - 8, sy - 30, 16, 9);
+        ctx.fillRect(sx - 8, drawY - 30, 16, 9);
+        
+        // Fita do chapéu
+        ctx.fillStyle = '#1a1a1a';
+        ctx.fillRect(sx - 8, drawY - 22, 16, 3);
 
         // Pernas
-        ctx.fillStyle = '#2a1a0a';
-        ctx.fillRect(sx - 8, sy + 18 - legOffset, 6, 8);
-        ctx.fillRect(sx + 2, sy + 18 + legOffset, 6, 8);
+        if (!state.mounted) {
+            ctx.fillStyle = '#2a1a0a';
+            ctx.fillRect(sx - 8, drawY + 18 - legOffset, 6, 8);
+            ctx.fillRect(sx + 2, drawY + 18 + legOffset, 6, 8);
+        } else {
+            // Pernas abertas (montado)
+            ctx.fillStyle = '#2a1a0a';
+            ctx.fillRect(sx - 12, drawY + 12, 6, 10);
+            ctx.fillRect(sx + 6, drawY + 12, 6, 10);
+        }
 
         ctx.restore();
     }
@@ -152,7 +177,7 @@ class Horse {
         const sy = this.y - camY;
 
         ctx.save();
-
+        
         // Sombra
         ctx.fillStyle = 'rgba(0,0,0,0.35)';
         ctx.beginPath();
@@ -179,6 +204,12 @@ class Horse {
         ctx.fillStyle = '#5a3418';
         ctx.beginPath();
         ctx.ellipse(sx + 28, sy - 20, 8, 6, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Olho do cavalo
+        ctx.fillStyle = '#000';
+        ctx.beginPath();
+        ctx.arc(sx + 30, sy - 22, 1.5, 0, Math.PI * 2);
         ctx.fill();
 
         // Crina
@@ -211,7 +242,7 @@ class Horse {
 }
 
 // ==========================================
-// CENÁRIO (casas, árvores, água)
+// CENÁRIO
 // ==========================================
 const houses = [
     { x: 400, y: 500, w: 120, h: 100, color: '#8b6b3d', roof: '#5a3a1e' },
@@ -228,13 +259,11 @@ const waterAreas = [
     { x: 1500, y: 1200, w: 400, h: 300 }
 ];
 
-// Gerar árvores, pedras e tufos de grama
 function generateScenery() {
-    // Árvores ao redor da cidade
+    // Árvores
     for (let i = 0; i < 120; i++) {
         const x = Math.random() * WORLD.width;
         const y = Math.random() * WORLD.height;
-        // Evitar dentro de casas e perto da spawn
         const nearHouse = houses.some(h =>
             x > h.x - 60 && x < h.x + h.w + 60 &&
             y > h.y - 60 && y < h.y + h.h + 60
@@ -252,17 +281,24 @@ function generateScenery() {
         }
     }
 
+    // Pedras (CORRIGIDO: Agora elas não nascem dentro das casas)
     for (let i = 0; i < 40; i++) {
         const x = Math.random() * WORLD.width;
         const y = Math.random() * WORLD.height;
         const inWater = waterAreas.some(w =>
             x > w.x && x < w.x + w.w && y > w.y && y < w.y + w.h
         );
-        if (!inWater) {
+        const nearHouse = houses.some(h =>
+            x > h.x - 20 && x < h.x + h.w + 20 &&
+            y > h.y - 20 && y < h.y + h.h + 20
+        );
+        
+        if (!inWater && !nearHouse) {
             rocks.push({ x, y, size: 8 + Math.random() * 10 });
         }
     }
 
+    // Grama
     for (let i = 0; i < 300; i++) {
         grassTufts.push({
             x: Math.random() * WORLD.width,
@@ -279,15 +315,12 @@ function drawHouse(ctx, house, camX, camY) {
     if (sx + house.w < -100 || sx > canvas.width + 100) return;
     if (sy + house.h < -100 || sy > canvas.height + 100) return;
 
-    // Sombra
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
     ctx.fillRect(sx + 8, sy + 8, house.w, house.h);
 
-    // Parede
     ctx.fillStyle = house.color;
     ctx.fillRect(sx, sy, house.w, house.h);
 
-    // Tábuas
     ctx.strokeStyle = 'rgba(0,0,0,0.15)';
     ctx.lineWidth = 1;
     for (let i = 0; i < house.w; i += 15) {
@@ -297,7 +330,6 @@ function drawHouse(ctx, house, camX, camY) {
         ctx.stroke();
     }
 
-    // Telhado
     ctx.fillStyle = house.roof;
     ctx.beginPath();
     ctx.moveTo(sx - 10, sy);
@@ -306,11 +338,9 @@ function drawHouse(ctx, house, camX, camY) {
     ctx.closePath();
     ctx.fill();
 
-    // Porta
     ctx.fillStyle = '#2a1a0a';
     ctx.fillRect(sx + house.w / 2 - 12, sy + house.h - 35, 24, 35);
 
-    // Janelas
     ctx.fillStyle = '#4a6b7a';
     ctx.fillRect(sx + 12, sy + 20, 18, 18);
     ctx.fillRect(sx + house.w - 30, sy + 20, 18, 18);
@@ -327,17 +357,14 @@ function drawTree(ctx, tree, camX, camY) {
 
     if (sx < -100 || sx > canvas.width + 100 || sy < -100 || sy > canvas.height + 100) return;
 
-    // Sombra
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     ctx.beginPath();
     ctx.ellipse(sx + 5, sy + 5, tree.size * 0.6, tree.size * 0.25, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Tronco
     ctx.fillStyle = '#3a2410';
     ctx.fillRect(sx - 4, sy - 10, 8, 25);
 
-    // Copa
     ctx.fillStyle = tree.shade;
     ctx.beginPath();
     ctx.arc(sx, sy - tree.size * 0.6, tree.size * 0.7, 0, Math.PI * 2);
@@ -378,31 +405,28 @@ function drawWater(ctx, water, camX, camY, time) {
     ctx.fillStyle = '#2a5a8a';
     ctx.fillRect(sx, sy, water.w, water.h);
 
-    // Ondas
+    // CORRIGIDO: Ondas animadas usando o tempo global do jogo
     ctx.strokeStyle = 'rgba(180, 220, 255, 0.4)';
     ctx.lineWidth = 2;
     for (let i = 0; i < 8; i++) {
         const wy = sy + 20 + i * 35;
         ctx.beginPath();
         for (let wx = sx; wx < sx + water.w; wx += 20) {
-            const offset = Math.sin((wx + time * 0.05) * 0.05) * 3;
+            const offset = Math.sin((wx + time * 50) * 0.05) * 3;
             ctx.lineTo(wx, wy + offset);
         }
         ctx.stroke();
     }
 
-    // Borda
     ctx.strokeStyle = '#1a3a5a';
     ctx.lineWidth = 3;
     ctx.strokeRect(sx, sy, water.w, water.h);
 }
 
 function drawGround(ctx, camX, camY) {
-    // Base verde do campo
     ctx.fillStyle = '#5a7a3a';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Padrão sutil de grama
     const gridSize = 64;
     const startX = Math.floor(camX / gridSize) * gridSize;
     const startY = Math.floor(camY / gridSize) * gridSize;
@@ -441,7 +465,6 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-// Input
 window.addEventListener('keydown', (e) => {
     const key = e.key.toLowerCase();
     state.keys[key] = true;
@@ -451,7 +474,7 @@ window.addEventListener('keydown', (e) => {
         if (dist < 80) {
             state.mounted = !state.mounted;
             if (!state.mounted) {
-                // Desmonta ao lado do cavalo
+                // Ao desmontar, jogador vai para o lado do cavalo
                 player.x = horse.x + 40;
                 player.y = horse.y;
             }
@@ -467,59 +490,49 @@ window.addEventListener('keyup', (e) => {
     state.keys[e.key.toLowerCase()] = false;
 });
 
-// Loop do jogo
 let lastTime = performance.now();
 
 function gameLoop(now) {
     const dt = Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
-    state.time += dt;
+    
+    // CORRIGIDO: O tempo agora roda sempre, independente do movimento
+    state.time += dt; 
 
-    // Update
     player.update(dt);
 
-    // Câmera segue jogador
     const targetCamX = player.x - canvas.width / 2;
     const targetCamY = player.y - canvas.height / 2;
     camera.x += (targetCamX - camera.x) * 0.1;
     camera.y += (targetCamY - camera.y) * 0.1;
 
-    // Limitar câmera ao mundo
     camera.x = Math.max(0, Math.min(WORLD.width - canvas.width, camera.x));
     camera.y = Math.max(0, Math.min(WORLD.height - canvas.height, camera.y));
 
-    // Render
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawGround(ctx, camera.x, camera.y);
     drawGrassTufts(ctx, camera.x, camera.y);
 
-    // Água
     for (const w of waterAreas) drawWater(ctx, w, camera.x, camera.y, state.time);
-
-    // Casas
     for (const h of houses) drawHouse(ctx, h, camera.x, camera.y);
-
-    // Pedras
     for (const r of rocks) drawRock(ctx, r, camera.x, camera.y);
-
-    // Árvores
     for (const t of trees) drawTree(ctx, t, camera.x, camera.y);
 
-    // Cavalo (se não montado, desenha; se montado, desenha antes do player)
+    // CORRIGIDO: O cavalo agora é desenhado primeiro, para o jogador ficar por cima
+    // Se o jogador estiver montado, o cavalo também é desenhado na posição do jogador.
     if (!state.mounted) {
+        horse.draw(ctx, camera.x, camera.y);
+    } else {
         horse.draw(ctx, camera.x, camera.y);
     }
 
-    // Player
     player.draw(ctx, camera.x, camera.y);
 
-    // Stamina UI
     staminaFill.style.width = (state.stamina / state.maxStamina * 100) + '%';
 
     requestAnimationFrame(gameLoop);
 }
 
-// Iniciar
 generateScenery();
 document.getElementById('loading').style.display = 'none';
 requestAnimationFrame(gameLoop);
