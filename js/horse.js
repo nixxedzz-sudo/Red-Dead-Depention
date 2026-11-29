@@ -6,9 +6,15 @@ class Horse {
         this.animTimer = 0;
         this.animFrame = 0;
         this.isMounted = false;
+        this.direction = 'right'; // Direção própria do cavalo
     }
 
-    update(dt, isMoving, mounted) {
+    update(dt, isMoving, mounted, playerDir) {
+        // Se estiver montado, o cavalo olha para onde o jogador olha
+        if (mounted) {
+            this.direction = playerDir;
+        }
+
         if (isMoving) {
             this.animTimer += dt;
             const animSpeed = mounted ? 0.1 : 0.2;
@@ -21,15 +27,15 @@ class Horse {
         }
     }
 
-    draw(ctx, camX, camY, playerDir) {
+    draw(ctx, camX, camY) {
         const sx = this.x - camX;
         const sy = this.y - camY;
         
         ctx.save();
 
-        // Inverte o desenho em torno da posição do cavalo se estiver indo para a esquerda
+        // Usa a direção própria do cavalo para inverter
         let flip = 1;
-        if (playerDir === 'left') flip = -1;
+        if (this.direction === 'left') flip = -1;
 
         // Move o ponto de origem para o cavalo, aplica o flip, e desenha
         ctx.translate(sx, sy);
