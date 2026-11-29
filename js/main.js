@@ -67,7 +67,7 @@ function gameLoop(now) {
     // 1. Atualiza Lógica
     // O player.update retorna o nível de umidade atual
     player.update(dt, state);
-    horse.update(dt, player.isMoving, state.mounted);
+    horse.update(dt, player.isMoving, state.mounted, player.direction);
 
     // 2. Atualiza Câmera (Segue o jogador)
     const targetCamX = player.x - canvas.width / 2;
