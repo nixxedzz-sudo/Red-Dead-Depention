@@ -9,25 +9,37 @@
 <body>
     <div id="game-container">
         <canvas id="gameCanvas"></canvas>
+        
+        <!-- HUD -->
         <div id="hud">
             <div id="status-panel">
                 <div class="status-row">
                     <span class="icon">⚡</span>
-                    <div class="bar-bg"><div id="stamina-fill" class="bar-fill"></div></div>
+                    <div class="bar-bg">
+                        <div id="stamina-fill" class="bar-fill"></div>
+                    </div>
                 </div>
+                <!-- Barra de "Molhado" -->
                 <div class="status-row" id="wet-row" style="display: none; margin-top: 5px;">
                     <span class="icon">💧</span>
-                    <div class="bar-bg"><div id="wet-fill" class="bar-fill wet"></div></div>
+                    <div class="bar-bg">
+                        <div id="wet-fill" class="bar-fill wet"></div>
+                    </div>
                 </div>
             </div>
+            
             <div id="controls-hint">
                 <span class="key">W A S D</span> Mover <br>
                 <span class="key">Shift</span> Correr <br>
                 <span class="key">E</span> Montar/Desmontar
             </div>
         </div>
+        
+        <!-- Tela de Loading -->
         <div id="loading">Carregando...</div>
     </div>
+
+    <!-- Importando os Módulos JS -->
     <script src="js/world.js"></script>
     <script src="js/player.js"></script>
     <script src="js/horse.js"></script>
