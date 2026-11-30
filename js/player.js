@@ -1,5 +1,5 @@
 // ==========================================
-// player.js - Jogador (v0.5 - Estilo Pixel Art)
+// player.js - Jogador (v0.5.2 - Cartunesco Melhorado)
 // ==========================================
 
 class Player {
@@ -76,11 +76,6 @@ class Player {
         }
     }
 
-    drawPixel(ctx, x, y, size, color) {
-        ctx.fillStyle = color;
-        ctx.fillRect(x, y, size, size);
-    }
-
     draw(ctx, camX, camY, mounted) {
         const sx = Math.round(this.x - camX);
         const sy = Math.round(this.y - camY);
@@ -88,84 +83,138 @@ class Player {
         
         ctx.save();
 
-        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        // Sombra
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
         ctx.beginPath();
-        ctx.ellipse(sx, sy + 20, 14, 5, 0, 0, Math.PI * 2);
+        ctx.ellipse(sx, sy + 20, 16, 6, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        const pSize = 3;
-        const legOffset = (this.animFrame === 1 || this.animFrame === 3) ? pSize : 0;
+        const legOffset = (this.animFrame === 1 || this.animFrame === 3) ? 3 : 0;
         
+        // Cores
         let cCoat = '#6b4423';
         let cShadow = '#4a2e15';
         let cPants = '#2a1a0a';
-        let cHat = '#3a2410';
         let cSkin = '#e8b88a';
+        let cHat = '#3a2410';
         let cScarf = '#a02c2c';
         
         if (this.isWet) {
             cCoat = '#2b4b6b'; cShadow = '#1a2b3b'; cPants = '#1a2b3b'; cScarf = '#5a1a1a';
         }
 
-        if (this.direction === 'down') {
-            this.drawPixel(ctx, sx - 9, drawY + 18 - legOffset, pSize*2, cPants);
-            this.drawPixel(ctx, sx + 3, drawY + 18 + legOffset, pSize*2, cPants);
-            
-            this.drawPixel(ctx, sx - 12, drawY - 6, pSize*8, cCoat);
-            this.drawPixel(ctx, sx - 12, drawY - 6, pSize*2, cShadow);
-            
-            this.drawPixel(ctx, sx - 12, drawY + 9, pSize*8, '#3a2410');
-            this.drawPixel(ctx, sx - 3, drawY + 9, pSize*2, '#d4a017');
-            
-            this.drawPixel(ctx, sx - 6, drawY - 9, pSize*4, cScarf);
+        if (this.direction === 'down' || this.direction === 'up') {
+            // Pernas
+            ctx.fillStyle = cPants;
+            if (!mounted) {
+                ctx.fillRect(sx - 8, drawY + 18 - legOffset, 6, 8);
+                ctx.fillRect(sx + 2, drawY + 18 + legOffset, 6, 8);
+            } else {
+                ctx.fillRect(sx - 12, drawY + 12, 6, 10);
+                ctx.fillRect(sx + 6, drawY + 12, 6, 10);
+            }
 
-            this.drawPixel(ctx, sx - 9, drawY - 24, pSize*6, cSkin);
+            // Corpo
+            ctx.fillStyle = cCoat;
+            ctx.beginPath();
+            ctx.roundRect(sx - 12, drawY - 8, 24, 26, 4);
+            ctx.fill();
             
-            this.drawPixel(ctx, sx - 6, drawY - 21, pSize, '#000');
-            this.drawPixel(ctx, sx + 3, drawY - 21, pSize, '#000');
-            
-            this.drawPixel(ctx, sx - 15, drawY - 27, pSize*10, cHat);
-            this.drawPixel(ctx, sx - 9, drawY - 36, pSize*6, cHat);
-        } 
-        else if (this.direction === 'up') {
-            this.drawPixel(ctx, sx - 9, drawY + 18 - legOffset, pSize*2, cPants);
-            this.drawPixel(ctx, sx + 3, drawY + 18 + legOffset, pSize*2, cPants);
-            
-            this.drawPixel(ctx, sx - 12, drawY - 6, pSize*8, cCoat);
-            this.drawPixel(ctx, sx - 12, drawY - 6, pSize*2, cShadow);
-            
-            this.drawPixel(ctx, sx - 12, drawY + 9, pSize*8, '#3a2410');
-            
-            this.drawPixel(ctx, sx - 9, drawY - 24, pSize*6, cSkin);
-            
-            this.drawPixel(ctx, sx - 15, drawY - 27, pSize*10, cHat);
-            this.drawPixel(ctx, sx - 9, drawY - 36, pSize*6, cHat);
+            // Sombra do corpo
+            ctx.fillStyle = cShadow;
+            ctx.beginPath();
+            ctx.roundRect(sx - 12, drawY - 8, 6, 26, 4);
+            ctx.fill();
+
+            // Cinto
+            ctx.fillStyle = '#3a2410';
+            ctx.fillRect(sx - 12, drawY + 8, 24, 4);
+            ctx.fillStyle = this.isWet ? '#a0a0a0' : '#d4a017';
+            ctx.fillRect(sx - 3, drawY + 8, 6, 4);
+
+            // Lenço
+            ctx.fillStyle = cScarf;
+            ctx.fillRect(sx - 8, drawY - 4, 16, 5);
+
+            // Cabeça
+            ctx.fillStyle = cSkin;
+            ctx.beginPath();
+            ctx.arc(sx, drawY - 16, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Rosto (só para baixo)
+            if (this.direction === 'down') {
+                ctx.fillStyle = '#1a1a1a';
+                ctx.fillRect(sx - 5, drawY - 18, 2, 3);
+                ctx.fillRect(sx + 3, drawY - 18, 2, 3);
+                ctx.fillStyle = '#4a2a10';
+                ctx.fillRect(sx - 4, drawY - 11, 8, 2);
+            }
+
+            // Chapéu
+            ctx.fillStyle = cHat;
+            ctx.beginPath();
+            ctx.ellipse(sx, drawY - 22, 16, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillRect(sx - 8, drawY - 32, 16, 10);
         } 
         else {
-            if (this.direction === 'right') {
-                this.drawPixel(ctx, sx - 3 - legOffset, drawY + 18, pSize*2, cPants);
-                this.drawPixel(ctx, sx + 6 + legOffset, drawY + 18, pSize*2, cPants);
+            // Lados
+            ctx.fillStyle = cPants;
+            if (!mounted) {
+                if (this.direction === 'right') {
+                    ctx.fillRect(sx + 2 - legOffset, drawY + 18, 6, 8);
+                    ctx.fillRect(sx - 4 + legOffset, drawY + 18, 6, 8);
+                } else {
+                    ctx.fillRect(sx - 8 + legOffset, drawY + 18, 6, 8);
+                    ctx.fillRect(sx + 2 - legOffset, drawY + 18, 6, 8);
+                }
             } else {
-                this.drawPixel(ctx, sx - 9 + legOffset, drawY + 18, pSize*2, cPants);
-                this.drawPixel(ctx, sx + 0 - legOffset, drawY + 18, pSize*2, cPants);
+                ctx.fillRect(sx - 10, drawY + 12, 6, 10);
+                ctx.fillRect(sx + 4, drawY + 12, 6, 10);
             }
 
-            this.drawPixel(ctx, sx - 6, drawY - 6, pSize*4, cCoat);
-            this.drawPixel(ctx, sx - 6, drawY - 6, pSize, cShadow);
+            // Corpo
+            ctx.fillStyle = cCoat;
+            ctx.beginPath();
+            ctx.roundRect(sx - 8, drawY - 8, 16, 26, 4);
+            ctx.fill();
             
-            this.drawPixel(ctx, sx - 6, drawY + 9, pSize*4, '#3a2410');
-            this.drawPixel(ctx, sx - 6, drawY - 9, pSize*4, cScarf);
-
-            this.drawPixel(ctx, sx - 6, drawY - 24, pSize*5, cSkin);
-            
+            ctx.fillStyle = cShadow;
             if (this.direction === 'right') {
-                this.drawPixel(ctx, sx + 3, drawY - 21, pSize, '#000');
+                ctx.fillRect(sx - 8, drawY - 8, 4, 26);
             } else {
-                this.drawPixel(ctx, sx - 6, drawY - 21, pSize, '#000');
+                ctx.fillRect(sx + 4, drawY - 8, 4, 26);
             }
+
+            // Cinto
+            ctx.fillStyle = '#3a2410';
+            ctx.fillRect(sx - 8, drawY + 8, 16, 4);
             
-            this.drawPixel(ctx, sx - 12, drawY - 27, pSize*8, cHat);
-            this.drawPixel(ctx, sx - 6, drawY - 36, pSize*5, cHat);
+            // Lenço
+            ctx.fillStyle = cScarf;
+            ctx.fillRect(sx - 6, drawY - 4, 12, 4);
+
+            // Cabeça
+            ctx.fillStyle = cSkin;
+            ctx.beginPath();
+            ctx.arc(sx, drawY - 16, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Olho
+            ctx.fillStyle = '#1a1a1a';
+            if (this.direction === 'right') {
+                ctx.fillRect(sx + 3, drawY - 18, 2, 3);
+            } else {
+                ctx.fillRect(sx - 5, drawY - 18, 2, 3);
+            }
+
+            // Chapéu
+            ctx.fillStyle = cHat;
+            ctx.beginPath();
+            ctx.ellipse(sx, drawY - 22, 18, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillRect(sx - 8, drawY - 32, 16, 10);
         }
         
         ctx.restore();
