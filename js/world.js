@@ -1,5 +1,5 @@
 // ==========================================
-// world.js - Cenário e Mundo (v0.5.1 - Correção)
+// world.js - Cenário e Mundo (v0.6)
 // ==========================================
 
 const WORLD = {
@@ -8,84 +8,71 @@ const WORLD = {
     tileSize: 64
 };
 
-const waterAreas = [
-    { x: 1500, y: 1200, w: 600, h: 400 },
-    { x: 2800, y: 2500, w: 350, h: 350 }
+// Lago agora é um polígono (formato orgânico)
+const lakePolygon = [
+    { x: 1800, y: 1300 }, { x: 2200, y: 1250 }, { x: 2400, y: 1500 },
+    { x: 2350, y: 1800 }, { x: 2100, y: 2000 }, { x: 1700, y: 1900 },
+    { x: 1500, y: 1600 }, { x: 1600, y: 1350 }
 ];
 
-const houses = [];
+// Arrays de objetos com posições fixas (Mapa Organizado)
+const houses = [
+    { x: 500, y: 500, w: 140, h: 110, color: '#a87b4f', roof: '#8b3a2b' },
+    { x: 700, y: 600, w: 120, h: 100, color: '#c49a6c', roof: '#5a3a1e' },
+    { x: 450, y: 750, w: 150, h: 120, color: '#8b6b3d', roof: '#4a2e15' },
+    { x: 800, y: 400, w: 130, h: 105, color: '#9c6644', roof: '#6b4320' },
+    { x: 3000, y: 3000, w: 140, h: 110, color: '#a87b4f', roof: '#8b3a2b' },
+    { x: 3200, y: 2800, w: 120, h: 100, color: '#c49a6c', roof: '#5a3a1e' },
+    { x: 2800, y: 3200, w: 150, h: 120, color: '#8b6b3d', roof: '#4a2e15' },
+    { x: 1000, y: 3000, w: 130, h: 105, color: '#9c6644', roof: '#6b4320' },
+    { x: 3500, y: 1000, w: 140, h: 110, color: '#a87b4f', roof: '#8b3a2b' },
+    { x: 500, y: 2500, w: 120, h: 100, color: '#c49a6c', roof: '#5a3a1e' }
+];
+
 const trees = [];
 const rocks = [];
 const grassTufts = [];
 const flowers = [];
 
+// Gera a natureza de forma manual e organizada
 function generateScenery() {
-    const houseTypes = [
-        { w: 140, h: 110, wallColor: '#a87b4f', wallShadow: '#8a5e36', roofColor: '#8b3a2b', roofHighlight: '#b04a38' },
-        { w: 120, h: 100, wallColor: '#c49a6c', wallShadow: '#9e7648', roofColor: '#5a3a1e', roofHighlight: '#7a502a' },
-        { w: 150, h: 120, wallColor: '#8b6b3d', wallShadow: '#6b4e28', roofColor: '#4a2e15', roofHighlight: '#6b4423' }
-    ];
-
-    let housesPlaced = 0;
-    while (housesPlaced < 12) {
-        const type = houseTypes[Math.floor(Math.random() * houseTypes.length)];
-        const hx = 400 + Math.random() * 1800;
-        const hy = 400 + Math.random() * 1800;
-
-        const inWater = waterAreas.some(w => 
-            hx - 50 < w.x + w.w && hx + type.w + 50 > w.x && 
-            hy - 50 < w.y + w.h && hy + type.h + 50 > w.y
-        );
-        
-        const overlapsHouse = houses.some(h => 
-            hx < h.x + h.w + 40 && hx + type.w + 40 > h.x &&
-            hy < h.y + h.h + 40 && hy + type.h + 40 > h.y
+    // Árvores posicionadas em volta da vila e no mapa
+    for (let i = 0; i < 400; i++) {
+        let x, y;
+        // Evita nascer no centro da vila e na água
+        do {
+            x = Math.random() * WORLD.width;
+            y = Math.random() * WORLD.height;
+        } while (
+            (x > 300 && x < 1000 && y > 300 && y < 1000) || // Vila Principal
+            isPointInPolygon(x, y, lakePolygon) || // Lago
+            isOverlappingHouse(x, y) // Casas
         );
 
-        if (!inWater && !overlapsHouse) {
-            houses.push({
-                x: hx, y: hy, w: type.w, h: type.h,
-                wall: type.wallColor, wallShadow: type.wallShadow,
-                roof: type.roofColor, roofHighlight: type.roofHighlight
-            });
-            housesPlaced++;
-        }
+        trees.push({
+            x, y,
+            size: 30 + Math.random() * 20,
+            leafDark: '#1e3a0f', leafMid: '#2d6a1e', leafLight: '#4a9a3a'
+        });
     }
 
-    for (let i = 0; i < 300; i++) {
-        const x = Math.random() * WORLD.width;
-        const y = Math.random() * WORLD.height;
-        const nearHouse = houses.some(h => x > h.x - 80 && x < h.x + h.w + 80 && y > h.y - 80 && y < h.y + h.h + 80);
-        const inWater = waterAreas.some(w => x > w.x && x < w.x + w.w && y > w.y && y < w.y + w.h);
-        
-        if (!nearHouse && !inWater) {
-            trees.push({
-                x, y,
-                size: 30 + Math.random() * 30,
-                leafDark: Math.random() > 0.5 ? '#1e3a0f' : '#2d5016',
-                leafMid: Math.random() > 0.5 ? '#2d6a1e' : '#3a7a28',
-                leafLight: '#4a9a3a'
-            });
-        }
+    // Pedras em formatos irregulares
+    for (let i = 0; i < 100; i++) {
+        let x, y;
+        do {
+            x = Math.random() * WORLD.width;
+            y = Math.random() * WORLD.height;
+        } while (isPointInPolygon(x, y, lakePolygon) || isOverlappingHouse(x, y));
+
+        rocks.push({ 
+            x, y, 
+            size: 10 + Math.random() * 15,
+            points: generateRockPoints() // Polígono irregular
+        });
     }
 
-    for (let i = 0; i < 80; i++) {
-        const x = Math.random() * WORLD.width;
-        const y = Math.random() * WORLD.height;
-        const inWater = waterAreas.some(w => x > w.x && x < w.x + w.w && y > w.y && y < w.y + w.h);
-        const nearHouse = houses.some(h => x > h.x - 20 && x < h.x + h.w + 20 && y > h.y - 20 && y < h.y + h.h + 20);
-        if (!inWater && !nearHouse) {
-            rocks.push({ 
-                x, y, 
-                size: 8 + Math.random() * 16,
-                baseColor: '#6b6b6b',
-                highlightColor: '#9e9e9e',
-                shadowColor: '#3a3a3a'
-            });
-        }
-    }
-
-    for (let i = 0; i < 4000; i++) {
+    // Grama
+    for (let i = 0; i < 5000; i++) {
         grassTufts.push({ 
             x: Math.random() * WORLD.width, 
             y: Math.random() * WORLD.height,
@@ -93,13 +80,41 @@ function generateScenery() {
         });
     }
     
-    for (let i = 0; i < 250; i++) {
+    // Flores
+    for (let i = 0; i < 300; i++) {
         flowers.push({ 
             x: Math.random() * WORLD.width, 
             y: Math.random() * WORLD.height,
             color: Math.random() > 0.5 ? '#ff6b6b' : (Math.random() > 0.5 ? '#ffd93d' : '#ffffff')
         });
     }
+}
+
+// Funções auxiliares de colisão matemática
+function isOverlappingHouse(x, y) {
+    return houses.some(h => x > h.x - 30 && x < h.x + h.w + 30 && y > h.y - 30 && y < h.y + h.h + 30);
+}
+
+function isPointInPolygon(x, y, polygon) {
+    let inside = false;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+        const xi = polygon[i].x, yi = polygon[i].y;
+        const xj = polygon[j].x, yj = polygon[j].y;
+        const intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+        if (intersect) inside = !inside;
+    }
+    return inside;
+}
+
+function generateRockPoints() {
+    const pts = [];
+    const numPts = 6 + Math.floor(Math.random() * 3); // 6 a 8 lados
+    for (let i = 0; i < numPts; i++) {
+        const angle = (i / numPts) * Math.PI * 2;
+        const radius = 0.7 + Math.random() * 0.5; // Variação do raio
+        pts.push({ x: Math.cos(angle) * radius, y: Math.sin(angle) * radius });
+    }
+    return pts;
 }
 
 function drawGround(ctx, camX, camY) {
@@ -129,41 +144,56 @@ function drawGround(ctx, camX, camY) {
     }
 }
 
-function drawWater(ctx, water, camX, camY, time) {
-    const sx = water.x - camX;
-    const sy = water.y - camY;
+function drawLake(ctx, camX, camY, time) {
+    ctx.save();
+    
+    // Desenha o polígono do lago
+    ctx.beginPath();
+    ctx.moveTo(lakePolygon[0].x - camX, lakePolygon[0].y - camY);
+    for (let i = 1; i < lakePolygon.length; i++) {
+        ctx.lineTo(lakePolygon[i].x - camX, lakePolygon[i].y - camY);
+    }
+    ctx.closePath();
 
-    const grad = ctx.createLinearGradient(sx, sy, sx, sy + water.h);
+    // Gradiente para dar profundidade
+    const minX = Math.min(...lakePolygon.map(p => p.x));
+    const maxY = Math.max(...lakePolygon.map(p => p.y));
+    const grad = ctx.createLinearGradient(minX - camX, 0, minX - camX, maxY - camY);
     grad.addColorStop(0, '#3a7ca5');
     grad.addColorStop(1, '#1e4d6b');
+    
     ctx.fillStyle = grad;
-    ctx.fillRect(sx, sy, water.w, water.h);
+    ctx.fill();
 
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    // Borda de terra/areia (clip para desenhar ondas dentro)
+    ctx.strokeStyle = '#6b8a5a';
+    ctx.lineWidth = 8;
+    ctx.stroke();
+
+    ctx.clip(); // Limita o desenho das ondas à área do lago
+
+    // Ondas animadas
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
     ctx.lineWidth = 3;
-    for (let i = 0; i < 20; i++) {
-        const wy = sy + 10 + i * 20;
+    for (let i = 0; i < 30; i++) {
+        const wy = 1200 + i * 30 - camY;
         ctx.beginPath();
-        for (let wx = sx; wx < sx + water.w; wx += 10) {
-            const offset = Math.sin((wx * 0.02) + (time * 2.0) + i) * 4;
-            ctx.lineTo(wx, wy + offset);
+        for (let wx = 1400; wx < 2500; wx += 15) {
+            const offset = Math.sin((wx * 0.02) + (time * 2.0) + i) * 6;
+            ctx.lineTo(wx - camX, wy + offset);
         }
         ctx.stroke();
     }
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.fillRect(sx, sy, water.w, 40);
-    
+    // Brilhos
     ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
-    for (let i = 0; i < 15; i++) {
-        const bx = sx + (Math.sin(time + i) * 0.5 + 0.5) * water.w;
-        const by = sy + (Math.cos(time * 0.8 + i) * 0.5 + 0.5) * water.h;
+    for (let i = 0; i < 20; i++) {
+        const bx = 1500 + (Math.sin(time + i) * 0.5 + 0.5) * 800 - camX;
+        const by = 1300 + (Math.cos(time * 0.8 + i) * 0.5 + 0.5) * 600 - camY;
         ctx.fillRect(bx, by, 2, 2);
     }
 
-    ctx.strokeStyle = '#6b8a5a';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(sx, sy, water.w, water.h);
+    ctx.restore();
 }
 
 function drawHouse(ctx, house, camX, camY) {
@@ -172,14 +202,17 @@ function drawHouse(ctx, house, camX, camY) {
 
     if (sx + house.w < -100 || sx > canvas.width + 100 || sy + house.h < -100 || sy > canvas.height + 100) return;
 
+    // Sombra
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
     ctx.fillRect(sx + 8, sy + 8, house.w, house.h);
 
-    ctx.fillStyle = house.wall;
+    // Parede
+    ctx.fillStyle = house.color;
     ctx.fillRect(sx, sy, house.w, house.h);
 
-    ctx.strokeStyle = house.wallShadow;
-    ctx.lineWidth = 1;
+    // Tábuas horizontais
+    ctx.strokeStyle = 'rgba(0,0,0,0.1)';
+    ctx.lineWidth = 2;
     for (let i = 0; i < house.h; i += 12) {
         ctx.beginPath();
         ctx.moveTo(sx, sy + i);
@@ -187,28 +220,38 @@ function drawHouse(ctx, house, camX, camY) {
         ctx.stroke();
     }
 
+    // Telhado (Formato triangular, sem linhas soltas)
     ctx.fillStyle = house.roof;
     ctx.beginPath();
     ctx.moveTo(sx - 15, sy);
-    ctx.lineTo(sx + house.w / 2, sy - 60);
+    ctx.lineTo(sx + house.w / 2, sy - 55); // Pico
     ctx.lineTo(sx + house.w + 15, sy);
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = house.roofHighlight;
+    // Textura do telhado (linhas que NÃO saem da casa)
+    ctx.strokeStyle = 'rgba(0,0,0,0.2)';
     ctx.lineWidth = 2;
-    for (let i = -50; i < 0; i += 8) {
+    for (let i = 1; i < 5; i++) {
+        const ratio = i / 5;
+        const yLine = sy - (55 * (1 - ratio));
+        const xLeft = (sx - 15) + (house.w / 2 + 15) * (1 - ratio);
+        const xRight = (sx + house.w + 15) - (house.w / 2 + 15) * (1 - ratio);
+        
         ctx.beginPath();
-        ctx.moveTo(sx + (house.w / 2) + i, sy + i + 10);
-        ctx.lineTo(sx + (house.w / 2) + i + 30, sy + i - 20);
+        ctx.moveTo(xLeft, yLine);
+        ctx.lineTo(xRight, yLine);
         ctx.stroke();
     }
 
+    // Porta
     ctx.fillStyle = '#3a2010';
     ctx.fillRect(sx + house.w / 2 - 15, sy + house.h - 45, 30, 45);
+    // Maçaneta
     ctx.fillStyle = '#d4a017';
     ctx.fillRect(sx + house.w / 2 + 8, sy + house.h - 25, 4, 4);
 
+    // Janelas
     ctx.fillStyle = '#87CEEB';
     ctx.fillRect(sx + 15, sy + 25, 22, 22);
     ctx.fillRect(sx + house.w - 37, sy + 25, 22, 22);
@@ -218,6 +261,7 @@ function drawHouse(ctx, house, camX, camY) {
     ctx.strokeRect(sx + 15, sy + 25, 22, 22);
     ctx.strokeRect(sx + house.w - 37, sy + 25, 22, 22);
     
+    // Brilho no vidro
     ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
     ctx.fillRect(sx + 18, sy + 28, 8, 8);
     ctx.fillRect(sx + house.w - 34, sy + 28, 8, 8);
@@ -229,16 +273,17 @@ function drawTree(ctx, tree, camX, camY) {
 
     if (sx < -100 || sx > canvas.width + 100 || sy < -100 || sy > canvas.height + 100) return;
 
+    // Sombra
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
     ctx.beginPath();
     ctx.ellipse(sx + 10, sy + 10, tree.size * 0.7, tree.size * 0.3, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    const pSize = 4;
-
+    // Tronco
     ctx.fillStyle = '#3a2410';
     ctx.fillRect(sx - 6, sy - 10, 12, 35);
 
+    // Copa da árvore (3 blocos com cores diferentes)
     ctx.fillStyle = tree.leafDark;
     ctx.fillRect(sx - tree.size * 0.6, sy - tree.size * 1.2, tree.size * 1.2, tree.size * 0.8);
     
@@ -254,24 +299,31 @@ function drawRock(ctx, rock, camX, camY) {
     const sy = rock.y - camY;
     if (sx < -50 || sx > canvas.width + 50 || sy < -50 || sy > canvas.height + 50) return;
 
+    // Sombra
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
     ctx.beginPath();
     ctx.ellipse(sx + 4, sy + rock.size * 0.6, rock.size, rock.size * 0.4, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = rock.shadowColor;
+    // Corpo da pedra (Polígono Irregular)
+    ctx.fillStyle = '#7a7a7a';
     ctx.beginPath();
-    ctx.arc(sx + 2, sy + 2, rock.size, 0, Math.PI * 2);
+    ctx.moveTo(sx + rock.points[0].x * rock.size, sy + rock.points[0].y * rock.size);
+    for (let i = 1; i < rock.points.length; i++) {
+        ctx.lineTo(sx + rock.points[i].x * rock.size, sy + rock.points[i].y * rock.size);
+    }
+    ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = rock.baseColor;
+    // Contorno e brilho para dar volume
+    ctx.strokeStyle = '#4a4a4a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Brilho (topo esquerdo)
+    ctx.fillStyle = '#9e9e9e';
     ctx.beginPath();
-    ctx.arc(sx, sy, rock.size, 0, Math.PI * 2);
-    ctx.fill();
-    
-    ctx.fillStyle = rock.highlightColor;
-    ctx.beginPath();
-    ctx.arc(sx - rock.size * 0.3, sy - rock.size * 0.3, rock.size * 0.5, 0, Math.PI * 2);
+    ctx.arc(sx - rock.size * 0.3, sy - rock.size * 0.3, rock.size * 0.3, 0, Math.PI * 2);
     ctx.fill();
 }
 
