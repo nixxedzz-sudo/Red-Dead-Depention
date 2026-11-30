@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Faroeste 0.4</title>
+    <title>Faroeste 0.6</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,6 +11,10 @@
         <canvas id="gameCanvas"></canvas>
         
         <div id="hud">
+            <div id="minimap-container">
+                <canvas id="minimapCanvas" width="150" height="150"></canvas>
+            </div>
+
             <div id="status-panel">
                 <div class="status-row">
                     <span class="icon">⚡</span>
@@ -39,6 +43,7 @@
     <script src="js/world.js"></script>
     <script src="js/player.js"></script>
     <script src="js/horse.js"></script>
+    <script src="js/minimap.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>
