@@ -1,5 +1,5 @@
 // ==========================================
-// main.js - Loop Principal (v0.6)
+// main.js - Loop Principal (v0.6.1)
 // ==========================================
 
 const canvas = document.getElementById('gameCanvas');
@@ -60,7 +60,7 @@ function gameLoop(now) {
     lastTime = now;
     state.time += dt;
 
-    // Atualiza a lógica
+    // Lógica
     player.update(dt, state);
     horse.update(dt, player.isMoving, state.mounted, player.direction);
 
@@ -72,7 +72,7 @@ function gameLoop(now) {
     camera.x = Math.max(0, Math.min(WORLD.width - canvas.width, camera.x));
     camera.y = Math.max(0, Math.min(WORLD.height - canvas.height, camera.y));
 
-    // Renderiza
+    // Renderização
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     
     drawGround(ctx, camera.x, camera.y);
@@ -86,7 +86,7 @@ function gameLoop(now) {
     horse.draw(ctx, camera.x, camera.y);
     player.draw(ctx, camera.x, camera.y, state.mounted);
 
-    // Atualiza HUD e Minimapa
+    // HUD
     staminaFill.style.width = (state.stamina / state.maxStamina * 100) + '%';
     if (player.isWet) {
         wetRow.style.display = 'flex';
@@ -95,7 +95,8 @@ function gameLoop(now) {
         wetRow.style.display = 'none';
     }
 
-    drawMinimap(player, horse, camera.x, camera.y);
+    // Minimapa (sem parâmetros de câmera, agora é global)
+    drawMinimap(player, horse);
 
     requestAnimationFrame(gameLoop);
 }
