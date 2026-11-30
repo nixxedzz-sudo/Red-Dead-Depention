@@ -1,5 +1,5 @@
 // ==========================================
-// player.js - Jogador (v0.5.2 - Cartunesco Melhorado)
+// player.js - Jogador (v0.6)
 // ==========================================
 
 class Player {
@@ -25,9 +25,8 @@ class Player {
 
         this.isMoving = dx !== 0 || dy !== 0;
         
-        const inWater = waterAreas.some(w => 
-            this.x > w.x && this.x < w.x + w.w && this.y > w.y && this.y < w.y + w.h
-        );
+        // Física da Água (Lago)
+        const inWater = isPointInPolygon(this.x, this.y, lakePolygon);
 
         if (inWater) {
             this.wetness = 100;
@@ -55,9 +54,20 @@ class Player {
             const len = Math.sqrt(dx * dx + dy * dy);
             dx /= len;
             dy /= len;
-            this.x += dx * speed * dt;
-            this.y += dy * speed * dt;
 
+            // Sistema de Colisão Simples
+            let nextX = this.x + dx * speed * dt;
+            let nextY = this.y + dy * speed * dt;
+
+            // Bloqueia se colidir com casas (se não estiver montado)
+            if (!state.mounted && !this.checkCollision(nextX, this.y)) {
+                this.x = nextX;
+            }
+            if (!state.mounted && !this.checkCollision(this.x, nextY)) {
+                this.y = nextY;
+            }
+
+            // Limites do mapa
             this.x = Math.max(20, Math.min(WORLD.width - 20, this.x));
             this.y = Math.max(20, Math.min(WORLD.height - 20, this.y));
 
@@ -76,22 +86,36 @@ class Player {
         }
     }
 
+    checkCollision(nx, ny) {
+        // Colisão com casas
+        for (const h of houses) {
+            if (nx > h.x - 10 && nx < h.x + h.w + 10 && ny > h.y - 10 && ny < h.y + h.h + 10) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     draw(ctx, camX, camY, mounted) {
         const sx = Math.round(this.x - camX);
         const sy = Math.round(this.y - camY);
-        const drawY = mounted ? sy - 15 : sy;
+        
+        // Efeito de "degrau" na água (afunda 10px)
+        const inWater = isPointInPolygon(this.x, this.y, lakePolygon);
+        const drawY = mounted ? sy - 15 : (inWater ? sy + 10 : sy);
         
         ctx.save();
 
-        // Sombra
-        ctx.fillStyle = 'rgba(0,0,0,0.35)';
-        ctx.beginPath();
-        ctx.ellipse(sx, sy + 20, 16, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
+        // Sombra (não desenha na água)
+        if (!inWater) {
+            ctx.fillStyle = 'rgba(0,0,0,0.35)';
+            ctx.beginPath();
+            ctx.ellipse(sx, sy + 20, 16, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
 
         const legOffset = (this.animFrame === 1 || this.animFrame === 3) ? 3 : 0;
         
-        // Cores
         let cCoat = '#6b4423';
         let cShadow = '#4a2e15';
         let cPants = '#2a1a0a';
@@ -112,6 +136,18 @@ class Player {
             } else {
                 ctx.fillRect(sx - 12, drawY + 12, 6, 10);
                 ctx.fillRect(sx + 6, drawY + 12, 6, 10);
+            }
+
+            // Braços (Balançando ao andar)
+            if (!mounted) {
+                ctx.fillStyle = cCoat;
+                if (this.direction === 'down') {
+                    ctx.fillRect(sx - 16, drawY - 4 + legOffset, 6, 14);
+                    ctx.fillRect(sx + 10, drawY - 4 - legOffset, 6, 14);
+                } else {
+                    ctx.fillRect(sx - 16, drawY - 4 - legOffset, 6, 14);
+                    ctx.fillRect(sx + 10, drawY - 4 + legOffset, 6, 14);
+                }
             }
 
             // Corpo
@@ -159,7 +195,7 @@ class Player {
             ctx.fillRect(sx - 8, drawY - 32, 16, 10);
         } 
         else {
-            // Lados
+            // Lados (Esquerda / Direita)
             ctx.fillStyle = cPants;
             if (!mounted) {
                 if (this.direction === 'right') {
@@ -172,6 +208,13 @@ class Player {
             } else {
                 ctx.fillRect(sx - 10, drawY + 12, 6, 10);
                 ctx.fillRect(sx + 4, drawY + 12, 6, 10);
+            }
+
+            // Braço (um só, pois o outro está atrás)
+            if (!mounted) {
+                ctx.fillStyle = cCoat;
+                const armOff = (this.direction === 'right') ? -legOffset : legOffset;
+                ctx.fillRect(sx - 4 + armOff, drawY - 4, 6, 14);
             }
 
             // Corpo
