@@ -1,5 +1,5 @@
 // ==========================================
-// horse.js - Cavalo (v0.5.2 - Cartunesco Melhorado)
+// horse.js - Cavalo (v0.6)
 // ==========================================
 
 class Horse {
@@ -58,7 +58,7 @@ class Horse {
         let cHair = '#2a1a0a';
 
         if (isSide) {
-            // Pernas traseiras
+            // Pernas traseiras (Animadas)
             ctx.fillStyle = cLeg;
             ctx.fillRect(sx - 20, sy + 6, 6, 18 + legOff2);
             ctx.fillRect(sx - 8, sy + 6, 6, 18 + legOff1);
@@ -103,7 +103,7 @@ class Horse {
             ctx.arc(sx + 30, sy - 21, 1.5, 0, Math.PI * 2);
             ctx.fill();
 
-            // Crina
+            // Crina e Topete (Para não parecer calvo)
             ctx.fillStyle = cHair;
             ctx.beginPath();
             ctx.moveTo(sx + 14, sy - 10);
@@ -112,8 +112,12 @@ class Horse {
             ctx.lineTo(sx + 18, sy - 8);
             ctx.closePath();
             ctx.fill();
+            // Topete
+            ctx.beginPath();
+            ctx.arc(sx + 26, sy - 26, 4, 0, Math.PI * 2);
+            ctx.fill();
 
-            // Pernas dianteiras
+            // Pernas dianteiras (Animadas)
             ctx.fillStyle = cLeg;
             ctx.fillRect(sx + 10, sy + 6, 6, 18 + legOff1);
             ctx.fillRect(sx + 20, sy + 6, 6, 18 + legOff2);
@@ -162,6 +166,12 @@ class Horse {
                 ctx.arc(sx - 4, sy - 24, 1.5, 0, Math.PI * 2);
                 ctx.arc(sx + 4, sy - 24, 1.5, 0, Math.PI * 2);
                 ctx.fill();
+                
+                // Topete Frontal
+                ctx.fillStyle = cHair;
+                ctx.beginPath();
+                ctx.arc(sx, sy - 28, 5, 0, Math.PI * 2);
+                ctx.fill();
             } else {
                 ctx.fillStyle = cHair;
                 ctx.beginPath();
@@ -186,7 +196,7 @@ class Horse {
             }
         }
 
-        // Sela (só se montado)
+        // Sela
         if (this.isMounted) {
             ctx.fillStyle = '#8b4513';
             if (isSide) {
