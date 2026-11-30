@@ -88,16 +88,14 @@ class Player {
         
         ctx.save();
 
-        // Sombra
         ctx.fillStyle = 'rgba(0,0,0,0.4)';
         ctx.beginPath();
         ctx.ellipse(sx, sy + 20, 14, 5, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        const pSize = 3; // Tamanho do "pixel"
+        const pSize = 3;
         const legOffset = (this.animFrame === 1 || this.animFrame === 3) ? pSize : 0;
         
-        // Paleta de cores
         let cCoat = '#6b4423';
         let cShadow = '#4a2e15';
         let cPants = '#2a1a0a';
