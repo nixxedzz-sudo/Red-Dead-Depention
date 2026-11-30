@@ -3,14 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Faroeste 0.3</title>
+    <title>Faroeste 0.4</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div id="game-container">
         <canvas id="gameCanvas"></canvas>
         
-        <!-- HUD -->
         <div id="hud">
             <div id="status-panel">
                 <div class="status-row">
@@ -19,7 +18,6 @@
                         <div id="stamina-fill" class="bar-fill"></div>
                     </div>
                 </div>
-                <!-- Barra de "Molhado" -->
                 <div class="status-row" id="wet-row" style="display: none; margin-top: 5px;">
                     <span class="icon">💧</span>
                     <div class="bar-bg">
@@ -35,11 +33,9 @@
             </div>
         </div>
         
-        <!-- Tela de Loading -->
         <div id="loading">Carregando...</div>
     </div>
 
-    <!-- Importando os Módulos JS -->
     <script src="js/world.js"></script>
     <script src="js/player.js"></script>
     <script src="js/horse.js"></script>
