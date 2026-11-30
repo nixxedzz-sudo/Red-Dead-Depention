@@ -1,5 +1,5 @@
 // ==========================================
-// world.js - Cenário e Mundo (v0.5)
+// world.js - Cenário e Mundo (v0.5.1 - Correção)
 // ==========================================
 
 const WORLD = {
@@ -223,35 +223,91 @@ function drawHouse(ctx, house, camX, camY) {
     ctx.fillRect(sx + house.w - 34, sy + 28, 8, 8);
 }
 
-// NOVO: Árvores em Pixel Art (blocos ao invés de círculos)
 function drawTree(ctx, tree, camX, camY) {
     const sx = Math.round(tree.x - camX);
     const sy = Math.round(tree.y - camY);
 
     if (sx < -100 || sx > canvas.width + 100 || sy < -100 || sy > canvas.height + 100) return;
 
-    // Sombra
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
     ctx.beginPath();
     ctx.ellipse(sx + 10, sy + 10, tree.size * 0.7, tree.size * 0.3, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    const pSize = 4; // Tamanho do pixel da árvore
+    const pSize = 4;
 
-    // Tronco
     ctx.fillStyle = '#3a2410';
     ctx.fillRect(sx - 6, sy - 10, 12, 35);
 
-    // Copa da árvore (blocos empilhados)
-    // Camada escura (fundo)
     ctx.fillStyle = tree.leafDark;
     ctx.fillRect(sx - tree.size * 0.6, sy - tree.size * 1.2, tree.size * 1.2, tree.size * 0.8);
     
-    // Camada média
     ctx.fillStyle = tree.leafMid;
     ctx.fillRect(sx - tree.size * 0.4, sy - tree.size * 1.4, tree.size * 0.8, tree.size * 0.8);
     
-    // Camada clara (luz do sol)
     ctx.fillStyle = tree.leafLight;
     ctx.fillRect(sx - tree.size * 0.2, sy - tree.size * 1.6, tree.size * 0.4, tree.size * 0.5);
+}
+
+function drawRock(ctx, rock, camX, camY) {
+    const sx = rock.x - camX;
+    const sy = rock.y - camY;
+    if (sx < -50 || sx > canvas.width + 50 || sy < -50 || sy > canvas.height + 50) return;
+
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath();
+    ctx.ellipse(sx + 4, sy + rock.size * 0.6, rock.size, rock.size * 0.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = rock.shadowColor;
+    ctx.beginPath();
+    ctx.arc(sx + 2, sy + 2, rock.size, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = rock.baseColor;
+    ctx.beginPath();
+    ctx.arc(sx, sy, rock.size, 0, Math.PI * 2);
+    ctx.fill();
+    
+    ctx.fillStyle = rock.highlightColor;
+    ctx.beginPath();
+    ctx.arc(sx - rock.size * 0.3, sy - rock.size * 0.3, rock.size * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+function drawGrassTufts(ctx, camX, camY) {
+    for (const g of grassTufts) {
+        const sx = g.x - camX;
+        const sy = g.y - camY;
+        if (sx < -10 || sx > canvas.width + 10 || sy < -10 || sy > canvas.height + 10) continue;
+        
+        ctx.fillStyle = g.shade;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx - 3, sy + 8);
+        ctx.lineTo(sx + 3, sy + 8);
+        ctx.fill();
+        
+        ctx.beginPath();
+        ctx.moveTo(sx + 5, sy + 2);
+        ctx.lineTo(sx + 2, sy + 10);
+        ctx.lineTo(sx + 8, sy + 10);
+        ctx.fill();
+    }
+
+    for (const f of flowers) {
+        const sx = f.x - camX;
+        const sy = f.y - camY;
+        if (sx < -10 || sx > canvas.width + 10 || sy < -10 || sy > canvas.height + 10) continue;
+        
+        ctx.fillStyle = f.color;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 3, 0, Math.PI * 2);
+        ctx.fill();
+        
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(sx - 1, sy - 1, 1, 0, Math.PI * 2);
+        ctx.fill();
+    }
 }
