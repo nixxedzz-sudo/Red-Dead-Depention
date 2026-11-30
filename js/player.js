@@ -1,5 +1,5 @@
 // ==========================================
-// player.js - Jogador (v0.6.2 - Colisões Completas)
+// player.js - Jogador (v0.6.3 - Colisão Realista)
 // ==========================================
 
 class Player {
@@ -15,7 +15,7 @@ class Player {
         this.isWet = false;
         this.wetness = 0;
         // Tamanho da caixa de colisão do jogador
-        this.colRadius = 10;
+        this.colRadius = 12;
     }
 
     update(dt, state) {
@@ -87,12 +87,11 @@ class Player {
     }
 
     checkAllCollisions(nx, ny, isMounted) {
-        // 1. Colisão com Casas (Base da casa)
+        // 1. Colisão com Casas
         for (const h of houses) {
-            // Caixa de colisão da casa (um pouco menor que o desenho)
             const houseLeft = h.x + 5;
             const houseRight = h.x + h.w - 5;
-            const houseTop = h.y + h.h * 0.3; // Ignora o telhado
+            const houseTop = h.y + h.h * 0.3;
             const houseBottom = h.y + h.h;
 
             if (nx + this.colRadius > houseLeft && nx - this.colRadius < houseRight &&
@@ -101,21 +100,25 @@ class Player {
             }
         }
 
-        // 2. Colisão com Pedras
+        // 2. Colisão com Pedras (Raio do corpo todo)
         for (const r of rocks) {
             const dist = Math.hypot(nx - r.x, ny - r.y);
-            if (dist < r.size + this.colRadius) {
+            // Multiplica o tamanho da pedra por 1.2 para cobrir a área visual toda
+            if (dist < (r.size * 1.2) + this.colRadius) {
                 return true;
             }
         }
 
-        // 3. Colisão com Árvores (Colisão no tronco)
+        // 3. Colisão com Árvores (Raio da Copa toda)
         for (const t of trees) {
-            // O tronco é bem fino, fica no centro (x) e um pouco abaixo (y)
-            const trunkX = t.x;
-            const trunkY = t.y + 10; 
-            const dist = Math.hypot(nx - trunkX, ny - trunkY);
-            if (dist < 15 + this.colRadius) {
+            // A copa da árvore é grande e fica acima do tronco
+            const treeCenterX = t.x;
+            const treeCenterY = t.y - (t.size * 0.5); // Ponto médio da copa
+            // O raio da copa é baseado no tamanho da árvore
+            const treeRadius = t.size * 0.8;
+            
+            const dist = Math.hypot(nx - treeCenterX, ny - treeCenterY);
+            if (dist < treeRadius + this.colRadius) {
                 return true;
             }
         }
@@ -123,7 +126,8 @@ class Player {
         // 4. Colisão com o Cavalo (Se não estiver montado)
         if (!isMounted) {
             const distHorse = Math.hypot(nx - horse.x, ny - horse.y);
-            if (distHorse < 25 + this.colRadius) {
+            // O cavalo é grande, raio de 30
+            if (distHorse < 30 + this.colRadius) {
                 return true;
             }
         }
