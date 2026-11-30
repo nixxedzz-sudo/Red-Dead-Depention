@@ -1,5 +1,5 @@
 // ==========================================
-// player.js - Jogador (v0.4)
+// player.js - Jogador (v0.5 - Estilo Pixel Art)
 // ==========================================
 
 class Player {
@@ -33,7 +33,7 @@ class Player {
             this.wetness = 100;
             this.isWet = true;
         } else if (this.isWet) {
-            this.wetness -= 30 * dt; // Seca em ~3.3 segundos
+            this.wetness -= 30 * dt;
             if (this.wetness <= 0) {
                 this.wetness = 0;
                 this.isWet = false;
@@ -62,7 +62,7 @@ class Player {
             this.y = Math.max(20, Math.min(WORLD.height - 20, this.y));
 
             this.animTimer += dt;
-            if (this.animTimer > 0.15) {
+            if (this.animTimer > 0.12) {
                 this.animTimer = 0;
                 this.animFrame = (this.animFrame + 1) % 4;
             }
@@ -76,148 +76,98 @@ class Player {
         }
     }
 
+    drawPixel(ctx, x, y, size, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, size, size);
+    }
+
     draw(ctx, camX, camY, mounted) {
-        const sx = this.x - camX;
-        const sy = this.y - camY;
+        const sx = Math.round(this.x - camX);
+        const sy = Math.round(this.y - camY);
         const drawY = mounted ? sy - 15 : sy;
         
         ctx.save();
 
-        // Sombra no chão
-        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        // Sombra
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
         ctx.beginPath();
-        ctx.ellipse(sx, sy + 20, 16, 6, 0, 0, Math.PI * 2);
+        ctx.ellipse(sx, sy + 20, 14, 5, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Animação de pernas
-        const legOffset = (this.animFrame === 1 || this.animFrame === 3) ? 3 : 0;
+        const pSize = 3; // Tamanho do "pixel"
+        const legOffset = (this.animFrame === 1 || this.animFrame === 3) ? pSize : 0;
         
-        // Cores base das roupas
-        let coatMain = '#5c3a1e';    // Casaco principal
-        let coatShadow = '#4a2e15';  // Sombra do casaco
-        let pantsColor = '#2a1a0a';  // Calça
-        let scarfColor = '#a02c2c';  // Lenço vermelho
+        // Paleta de cores
+        let cCoat = '#6b4423';
+        let cShadow = '#4a2e15';
+        let cPants = '#2a1a0a';
+        let cHat = '#3a2410';
+        let cSkin = '#e8b88a';
+        let cScarf = '#a02c2c';
         
-        // Se estiver molhado, aplica o tom azulado
         if (this.isWet) {
-            coatMain = '#2b4b6b';
-            coatShadow = '#1a2b3b';
-            pantsColor = '#1a2b3b';
-            scarfColor = '#5a1a1a';
+            cCoat = '#2b4b6b'; cShadow = '#1a2b3b'; cPants = '#1a2b3b'; cScarf = '#5a1a1a';
         }
 
-        // Desenha o corpo dependendo da direção
-        if (this.direction === 'down' || this.direction === 'up') {
-            // Corpo (com sombreamento lateral)
-            ctx.fillStyle = coatMain;
-            ctx.fillRect(sx - 12, drawY - 8, 24, 26);
+        if (this.direction === 'down') {
+            this.drawPixel(ctx, sx - 9, drawY + 18 - legOffset, pSize*2, cPants);
+            this.drawPixel(ctx, sx + 3, drawY + 18 + legOffset, pSize*2, cPants);
             
-            // Sombra lateral (dá volume)
-            ctx.fillStyle = coatShadow;
-            ctx.fillRect(sx - 12, drawY - 8, 6, 26); // Sombra na esquerda
-
-            // Cinto
-            ctx.fillStyle = '#3a2410';
-            ctx.fillRect(sx - 12, drawY + 10, 24, 4);
-            // Fivela
-            ctx.fillStyle = this.isWet ? '#a0a0a0' : '#d4a017';
-            ctx.fillRect(sx - 3, drawY + 10, 6, 4);
-
-            // Lenço no pescoço
-            ctx.fillStyle = scarfColor;
-            ctx.fillRect(sx - 8, drawY - 4, 16, 5);
-
-            // Cabeça (pele)
-            ctx.fillStyle = '#e8b88a';
-            ctx.beginPath();
-            ctx.arc(sx, drawY - 16, 10, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Rosto (só se for para baixo)
-            if (this.direction === 'down') {
-                // Olhos
-                ctx.fillStyle = '#1a1a1a';
-                ctx.fillRect(sx - 5, drawY - 18, 2, 3);
-                ctx.fillRect(sx + 3, drawY - 18, 2, 3);
-                // Bigode
-                ctx.fillStyle = '#4a2a10';
-                ctx.fillRect(sx - 5, drawY - 12, 10, 2);
-            }
-
-            // Chapéu (com aba e copa)
-            ctx.fillStyle = '#4a2a10';
-            ctx.beginPath();
-            ctx.ellipse(sx, drawY - 22, 16, 5, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillRect(sx - 8, drawY - 32, 16, 10);
+            this.drawPixel(ctx, sx - 12, drawY - 6, pSize*8, cCoat);
+            this.drawPixel(ctx, sx - 12, drawY - 6, pSize*2, cShadow);
             
-            // Fita do chapéu
-            ctx.fillStyle = '#1a1a1a';
-            ctx.fillRect(sx - 8, drawY - 24, 16, 3);
+            this.drawPixel(ctx, sx - 12, drawY + 9, pSize*8, '#3a2410');
+            this.drawPixel(ctx, sx - 3, drawY + 9, pSize*2, '#d4a017');
+            
+            this.drawPixel(ctx, sx - 6, drawY - 9, pSize*4, cScarf);
 
-            // Pernas
-            ctx.fillStyle = pantsColor;
-            if (!mounted) {
-                ctx.fillRect(sx - 8, drawY + 18 - legOffset, 6, 8);
-                ctx.fillRect(sx + 2, drawY + 18 + legOffset, 6, 8);
-            } else {
-                ctx.fillRect(sx - 12, drawY + 12, 6, 10);
-                ctx.fillRect(sx + 6, drawY + 12, 6, 10);
-            }
+            this.drawPixel(ctx, sx - 9, drawY - 24, pSize*6, cSkin);
+            
+            this.drawPixel(ctx, sx - 6, drawY - 21, pSize, '#000');
+            this.drawPixel(ctx, sx + 3, drawY - 21, pSize, '#000');
+            
+            this.drawPixel(ctx, sx - 15, drawY - 27, pSize*10, cHat);
+            this.drawPixel(ctx, sx - 9, drawY - 36, pSize*6, cHat);
+        } 
+        else if (this.direction === 'up') {
+            this.drawPixel(ctx, sx - 9, drawY + 18 - legOffset, pSize*2, cPants);
+            this.drawPixel(ctx, sx + 3, drawY + 18 + legOffset, pSize*2, cPants);
+            
+            this.drawPixel(ctx, sx - 12, drawY - 6, pSize*8, cCoat);
+            this.drawPixel(ctx, sx - 12, drawY - 6, pSize*2, cShadow);
+            
+            this.drawPixel(ctx, sx - 12, drawY + 9, pSize*8, '#3a2410');
+            
+            this.drawPixel(ctx, sx - 9, drawY - 24, pSize*6, cSkin);
+            
+            this.drawPixel(ctx, sx - 15, drawY - 27, pSize*10, cHat);
+            this.drawPixel(ctx, sx - 9, drawY - 36, pSize*6, cHat);
         } 
         else {
-            // Lados (Esquerda / Direita)
-            // Corpo mais fino
-            ctx.fillStyle = coatMain;
-            ctx.fillRect(sx - 8, drawY - 8, 16, 26);
-            
-            // Braço na frente (com sombra)
-            ctx.fillStyle = coatShadow;
-            ctx.fillRect(sx - 6, drawY - 4, 8, 16);
-
-            // Cinto
-            ctx.fillStyle = '#3a2410';
-            ctx.fillRect(sx - 8, drawY + 10, 16, 4);
-
-            // Lenço
-            ctx.fillStyle = scarfColor;
-            ctx.fillRect(sx - 6, drawY - 4, 12, 4);
-
-            // Cabeça
-            ctx.fillStyle = '#e8b88a';
-            ctx.beginPath();
-            ctx.arc(sx, drawY - 16, 10, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Olho (só um, pois é de lado)
-            ctx.fillStyle = '#1a1a1a';
             if (this.direction === 'right') {
-                ctx.fillRect(sx + 4, drawY - 18, 2, 3);
+                this.drawPixel(ctx, sx - 3 - legOffset, drawY + 18, pSize*2, cPants);
+                this.drawPixel(ctx, sx + 6 + legOffset, drawY + 18, pSize*2, cPants);
             } else {
-                ctx.fillRect(sx - 6, drawY - 18, 2, 3);
+                this.drawPixel(ctx, sx - 9 + legOffset, drawY + 18, pSize*2, cPants);
+                this.drawPixel(ctx, sx + 0 - legOffset, drawY + 18, pSize*2, cPants);
             }
 
-            // Chapéu de lado (aba mais larga)
-            ctx.fillStyle = '#4a2a10';
-            ctx.beginPath();
-            ctx.ellipse(sx, drawY - 22, 18, 5, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillRect(sx - 8, drawY - 32, 16, 10);
+            this.drawPixel(ctx, sx - 6, drawY - 6, pSize*4, cCoat);
+            this.drawPixel(ctx, sx - 6, drawY - 6, pSize, cShadow);
+            
+            this.drawPixel(ctx, sx - 6, drawY + 9, pSize*4, '#3a2410');
+            this.drawPixel(ctx, sx - 6, drawY - 9, pSize*4, cScarf);
 
-            // Pernas (animação de lado)
-            ctx.fillStyle = pantsColor;
-            if (!mounted) {
-                if (this.direction === 'right') {
-                    ctx.fillRect(sx + 2 - legOffset, drawY + 18, 6, 8);
-                    ctx.fillRect(sx - 4 + legOffset, drawY + 18, 6, 8);
-                } else {
-                    ctx.fillRect(sx - 8 + legOffset, drawY + 18, 6, 8);
-                    ctx.fillRect(sx + 2 - legOffset, drawY + 18, 6, 8);
-                }
+            this.drawPixel(ctx, sx - 6, drawY - 24, pSize*5, cSkin);
+            
+            if (this.direction === 'right') {
+                this.drawPixel(ctx, sx + 3, drawY - 21, pSize, '#000');
             } else {
-                ctx.fillRect(sx - 10, drawY + 12, 6, 10);
-                ctx.fillRect(sx + 4, drawY + 12, 6, 10);
+                this.drawPixel(ctx, sx - 6, drawY - 21, pSize, '#000');
             }
+            
+            this.drawPixel(ctx, sx - 12, drawY - 27, pSize*8, cHat);
+            this.drawPixel(ctx, sx - 6, drawY - 36, pSize*5, cHat);
         }
         
         ctx.restore();
