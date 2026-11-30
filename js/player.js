@@ -1,5 +1,5 @@
 // ==========================================
-// player.js - Jogador (v0.6.1 - Correções)
+// player.js - Jogador (v0.6.2 - Colisões Completas)
 // ==========================================
 
 class Player {
@@ -14,6 +14,8 @@ class Player {
         this.isMoving = false;
         this.isWet = false;
         this.wetness = 0;
+        // Tamanho da caixa de colisão do jogador
+        this.colRadius = 10;
     }
 
     update(dt, state) {
@@ -57,12 +59,12 @@ class Player {
             let nextX = this.x + dx * speed * dt;
             let nextY = this.y + dy * speed * dt;
 
-            // Colisão
-            if (!state.mounted) {
-                if (!this.checkCollision(nextX, this.y)) this.x = nextX;
-                if (!this.checkCollision(this.x, nextY)) this.y = nextY;
-            } else {
+            // Verifica colisão no eixo X
+            if (!this.checkAllCollisions(nextX, this.y, state.mounted)) {
                 this.x = nextX;
+            }
+            // Verifica colisão no eixo Y
+            if (!this.checkAllCollisions(this.x, nextY, state.mounted)) {
                 this.y = nextY;
             }
 
@@ -84,14 +86,48 @@ class Player {
         }
     }
 
-    checkCollision(nx, ny) {
-        // Colisão justa: ignora o topo do telhado, foca na base da casa
+    checkAllCollisions(nx, ny, isMounted) {
+        // 1. Colisão com Casas (Base da casa)
         for (const h of houses) {
-            const houseBaseY = h.y + h.h * 0.3;
-            if (nx > h.x - 5 && nx < h.x + h.w + 5 && ny > houseBaseY && ny < h.y + h.h + 5) {
+            // Caixa de colisão da casa (um pouco menor que o desenho)
+            const houseLeft = h.x + 5;
+            const houseRight = h.x + h.w - 5;
+            const houseTop = h.y + h.h * 0.3; // Ignora o telhado
+            const houseBottom = h.y + h.h;
+
+            if (nx + this.colRadius > houseLeft && nx - this.colRadius < houseRight &&
+                ny + this.colRadius > houseTop && ny - this.colRadius < houseBottom) {
                 return true;
             }
         }
+
+        // 2. Colisão com Pedras
+        for (const r of rocks) {
+            const dist = Math.hypot(nx - r.x, ny - r.y);
+            if (dist < r.size + this.colRadius) {
+                return true;
+            }
+        }
+
+        // 3. Colisão com Árvores (Colisão no tronco)
+        for (const t of trees) {
+            // O tronco é bem fino, fica no centro (x) e um pouco abaixo (y)
+            const trunkX = t.x;
+            const trunkY = t.y + 10; 
+            const dist = Math.hypot(nx - trunkX, ny - trunkY);
+            if (dist < 15 + this.colRadius) {
+                return true;
+            }
+        }
+
+        // 4. Colisão com o Cavalo (Se não estiver montado)
+        if (!isMounted) {
+            const distHorse = Math.hypot(nx - horse.x, ny - horse.y);
+            if (distHorse < 25 + this.colRadius) {
+                return true;
+            }
+        }
+
         return false;
     }
 
@@ -103,7 +139,6 @@ class Player {
         
         ctx.save();
 
-        // Sombra
         if (!inWater) {
             ctx.fillStyle = 'rgba(0,0,0,0.35)';
             ctx.beginPath();
@@ -125,7 +160,6 @@ class Player {
         }
 
         if (this.direction === 'down' || this.direction === 'up') {
-            // Pernas
             ctx.fillStyle = cPants;
             if (!mounted) {
                 ctx.fillRect(sx - 8, drawY + 18 - legOffset, 6, 8);
@@ -135,7 +169,6 @@ class Player {
                 ctx.fillRect(sx + 6, drawY + 12, 6, 10);
             }
 
-            // Braços
             if (!mounted) {
                 ctx.fillStyle = cCoat;
                 if (this.direction === 'down') {
@@ -147,7 +180,6 @@ class Player {
                 }
             }
 
-            // Corpo
             ctx.fillStyle = cCoat;
             ctx.beginPath();
             ctx.roundRect(sx - 12, drawY - 8, 24, 26, 4);
@@ -158,23 +190,19 @@ class Player {
             ctx.roundRect(sx - 12, drawY - 8, 6, 26, 4);
             ctx.fill();
 
-            // Cinto
             ctx.fillStyle = '#3a2410';
             ctx.fillRect(sx - 12, drawY + 8, 24, 4);
             ctx.fillStyle = this.isWet ? '#a0a0a0' : '#d4a017';
             ctx.fillRect(sx - 3, drawY + 8, 6, 4);
 
-            // Lenço
             ctx.fillStyle = cScarf;
             ctx.fillRect(sx - 8, drawY - 4, 16, 5);
 
-            // Cabeça
             ctx.fillStyle = cSkin;
             ctx.beginPath();
             ctx.arc(sx, drawY - 16, 10, 0, Math.PI * 2);
             ctx.fill();
 
-            // Rosto
             if (this.direction === 'down') {
                 ctx.fillStyle = '#1a1a1a';
                 ctx.fillRect(sx - 5, drawY - 18, 2, 3);
@@ -183,7 +211,6 @@ class Player {
                 ctx.fillRect(sx - 4, drawY - 11, 8, 2);
             }
 
-            // Chapéu
             ctx.fillStyle = cHat;
             ctx.beginPath();
             ctx.ellipse(sx, drawY - 22, 16, 5, 0, 0, Math.PI * 2);
@@ -191,7 +218,6 @@ class Player {
             ctx.fillRect(sx - 8, drawY - 32, 16, 10);
         } 
         else {
-            // Lados
             ctx.fillStyle = cPants;
             if (!mounted) {
                 if (this.direction === 'right') {
@@ -206,14 +232,12 @@ class Player {
                 ctx.fillRect(sx + 4, drawY + 12, 6, 10);
             }
 
-            // Braço
             if (!mounted) {
                 ctx.fillStyle = cCoat;
                 const armOff = (this.direction === 'right') ? -legOffset : legOffset;
                 ctx.fillRect(sx - 4 + armOff, drawY - 4, 6, 14);
             }
 
-            // Corpo
             ctx.fillStyle = cCoat;
             ctx.beginPath();
             ctx.roundRect(sx - 8, drawY - 8, 16, 26, 4);
@@ -226,21 +250,17 @@ class Player {
                 ctx.fillRect(sx + 4, drawY - 8, 4, 26);
             }
 
-            // Cinto
             ctx.fillStyle = '#3a2410';
             ctx.fillRect(sx - 8, drawY + 8, 16, 4);
             
-            // Lenço
             ctx.fillStyle = cScarf;
             ctx.fillRect(sx - 6, drawY - 4, 12, 4);
 
-            // Cabeça
             ctx.fillStyle = cSkin;
             ctx.beginPath();
             ctx.arc(sx, drawY - 16, 10, 0, Math.PI * 2);
             ctx.fill();
 
-            // Olho
             ctx.fillStyle = '#1a1a1a';
             if (this.direction === 'right') {
                 ctx.fillRect(sx + 3, drawY - 18, 2, 3);
@@ -248,7 +268,6 @@ class Player {
                 ctx.fillRect(sx - 5, drawY - 18, 2, 3);
             }
 
-            // Chapéu
             ctx.fillStyle = cHat;
             ctx.beginPath();
             ctx.ellipse(sx, drawY - 22, 18, 5, 0, 0, Math.PI * 2);
