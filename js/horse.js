@@ -1,3 +1,7 @@
+// ==========================================
+// horse.js - Cavalo (v0.4)
+// ==========================================
+
 class Horse {
     constructor(x, y) {
         this.x = x;
@@ -32,7 +36,7 @@ class Horse {
         
         ctx.save();
 
-        // Configuração de espelhamento para a esquerda
+        // Inverte o desenho se estiver indo para a esquerda
         let flip = 1;
         if (this.direction === 'left') flip = -1;
 
@@ -52,22 +56,26 @@ class Horse {
         const isSide = this.direction === 'left' || this.direction === 'right';
 
         if (isSide) {
-            // --- DESENHO DE LADO ---
+            // --- DESENHO DE LADO (Mais detalhado) ---
+            
+            // Pernas de trás
             ctx.fillStyle = '#4a2a10';
             ctx.fillRect(sx - 22, sy + 8, 6, 18 + legOff2);
             ctx.fillRect(sx - 10, sy + 8, 6, 18 + legOff1);
 
-            ctx.fillStyle = '#8b5a2b'; // Corpo mais claro
+            // Corpo principal
+            ctx.fillStyle = '#8b5a2b';
             ctx.beginPath();
             ctx.ellipse(sx, sy, 26, 18, 0, 0, Math.PI * 2);
             ctx.fill();
             
+            // Barriga (tom mais claro para dar volume)
             ctx.fillStyle = '#a8764b';
             ctx.beginPath();
             ctx.ellipse(sx, sy + 6, 20, 10, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Pescoço
+            // Pescoço (com ângulo)
             ctx.fillStyle = '#8b5a2b';
             ctx.beginPath();
             ctx.moveTo(sx + 14, sy - 8);
@@ -83,17 +91,19 @@ class Horse {
             ctx.ellipse(sx + 34, sy - 20, 10, 7, -0.3, 0, Math.PI * 2);
             ctx.fill();
             
+            // Focinho
             ctx.fillStyle = '#4a2a10';
             ctx.beginPath();
             ctx.ellipse(sx + 42, sy - 16, 4, 5, -0.3, 0, Math.PI * 2);
             ctx.fill();
 
+            // Olho
             ctx.fillStyle = '#000';
             ctx.beginPath();
             ctx.arc(sx + 34, sy - 23, 2, 0, Math.PI * 2);
             ctx.fill();
 
-            // Crina
+            // Crina (fios)
             ctx.fillStyle = '#2a1a0a';
             ctx.beginPath();
             ctx.moveTo(sx + 14, sy - 10);
@@ -108,7 +118,7 @@ class Horse {
             ctx.fillRect(sx + 12, sy + 8, 6, 18 + legOff1);
             ctx.fillRect(sx + 22, sy + 8, 6, 18 + legOff2);
 
-            // Cauda
+            // Cauda (com movimento)
             ctx.strokeStyle = '#2a1a0a';
             ctx.lineWidth = 6;
             ctx.beginPath();
@@ -117,7 +127,8 @@ class Horse {
             ctx.stroke();
         } else {
             // --- DESENHO DE FRENTE/COSTAS ---
-            // Pernas de trás (aparecem na frente do corpo se for de costas)
+            
+            // Pernas traseiras (se for de costas)
             if (this.direction === 'up') {
                 ctx.fillStyle = '#4a2a10';
                 ctx.fillRect(sx - 18, sy + 8, 6, 16);
@@ -130,6 +141,7 @@ class Horse {
             ctx.ellipse(sx, sy, 20, 24, 0, 0, Math.PI * 2);
             ctx.fill();
             
+            // Peito/Barriga mais clara
             ctx.fillStyle = '#a8764b';
             ctx.beginPath();
             ctx.ellipse(sx, sy, 14, 18, 0, 0, Math.PI * 2);
@@ -141,12 +153,13 @@ class Horse {
             ctx.arc(sx, sy - 24, 12, 0, Math.PI * 2);
             ctx.fill();
             
-            // Focinho / Crina
             if (this.direction === 'down') {
+                // Focinho
                 ctx.fillStyle = '#4a2a10';
                 ctx.beginPath();
                 ctx.arc(sx, sy - 20, 6, 0, Math.PI * 2);
                 ctx.fill();
+                
                 // Olhos
                 ctx.fillStyle = '#000';
                 ctx.beginPath();
@@ -154,14 +167,14 @@ class Horse {
                 ctx.arc(sx + 6, sy - 26, 1.5, 0, Math.PI * 2);
                 ctx.fill();
             } else {
-                // De costas, a crina cobre a cabeça
+                // De costas (crina cobre a cabeça)
                 ctx.fillStyle = '#2a1a0a';
                 ctx.beginPath();
                 ctx.arc(sx, sy - 24, 12, 0, Math.PI * 2);
                 ctx.fill();
             }
 
-            // Pernas da frente
+            // Pernas da frente (se for de frente)
             ctx.fillStyle = '#4a2a10';
             if (this.direction === 'down') {
                 ctx.fillRect(sx - 18, sy + 8, 6, 16);
@@ -186,6 +199,7 @@ class Horse {
                 ctx.fillRect(sx - 10, sy - 14, 20, 6);
                 ctx.fillStyle = '#d4a017';
                 ctx.fillRect(sx - 2, sy - 14, 4, 6);
+                // Estribo
                 ctx.strokeStyle = '#aaa';
                 ctx.lineWidth = 2;
                 ctx.beginPath();
