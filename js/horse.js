@@ -1,5 +1,5 @@
 // ==========================================
-// horse.js - Cavalo (v0.5 - Estilo Pixel Art)
+// horse.js - Cavalo (v0.5.2 - Cartunesco Melhorado)
 // ==========================================
 
 class Horse {
@@ -28,11 +28,6 @@ class Horse {
         }
     }
 
-    drawPixel(ctx, x, y, size, color) {
-        ctx.fillStyle = color;
-        ctx.fillRect(x, y, size, size);
-    }
-
     draw(ctx, camX, camY) {
         const sx = Math.round(this.x - camX);
         const sy = Math.round(this.y - camY);
@@ -46,14 +41,14 @@ class Horse {
         ctx.scale(flip, 1);
         ctx.translate(-sx, -sy);
 
+        // Sombra
         ctx.fillStyle = 'rgba(0,0,0,0.4)';
         ctx.beginPath();
         ctx.ellipse(sx, sy + 20, 28, 8, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        const pSize = 3;
-        const legOff1 = (this.animFrame === 1 || this.animFrame === 3) ? pSize*1.5 : 0;
-        const legOff2 = (this.animFrame === 1 || this.animFrame === 3) ? -pSize*1.5 : 0;
+        const legOff1 = (this.animFrame === 1 || this.animFrame === 3) ? 4 : 0;
+        const legOff2 = (this.animFrame === 1 || this.animFrame === 3) ? -4 : 0;
 
         const isSide = this.direction === 'left' || this.direction === 'right';
 
@@ -63,58 +58,146 @@ class Horse {
         let cHair = '#2a1a0a';
 
         if (isSide) {
-            this.drawPixel(ctx, sx - 21, sy + 6, pSize, cLeg);
-            this.drawPixel(ctx, sx - 21, sy + 9 + legOff2, pSize, cLeg);
+            // Pernas traseiras
+            ctx.fillStyle = cLeg;
+            ctx.fillRect(sx - 20, sy + 6, 6, 18 + legOff2);
+            ctx.fillRect(sx - 8, sy + 6, 6, 18 + legOff1);
+
+            // Corpo
+            ctx.fillStyle = cBody;
+            ctx.beginPath();
+            ctx.ellipse(sx, sy, 24, 16, 0, 0, Math.PI * 2);
+            ctx.fill();
             
-            this.drawPixel(ctx, sx - 9, sy + 6, pSize, cLeg);
-            this.drawPixel(ctx, sx - 9, sy + 9 + legOff1, pSize, cLeg);
+            // Barriga clara
+            ctx.fillStyle = cBelly;
+            ctx.beginPath();
+            ctx.ellipse(sx, sy + 5, 18, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
 
-            this.drawPixel(ctx, sx - 18, sy - 9, pSize*12, cBody);
-            this.drawPixel(ctx, sx - 18, sy + 6, pSize*12, cBelly);
+            // Pescoço
+            ctx.fillStyle = cBody;
+            ctx.beginPath();
+            ctx.moveTo(sx + 14, sy - 8);
+            ctx.lineTo(sx + 28, sy - 22);
+            ctx.lineTo(sx + 34, sy - 12);
+            ctx.lineTo(sx + 18, sy + 6);
+            ctx.closePath();
+            ctx.fill();
 
-            this.drawPixel(ctx, sx + 15, sy - 18, pSize*6, cBody);
-            this.drawPixel(ctx, sx + 27, sy - 24, pSize*3, cHair);
-            this.drawPixel(ctx, sx + 27, sy - 15, pSize*3, cBody);
-
-            this.drawPixel(ctx, sx + 24, sy - 18, pSize, '#000');
-
-            this.drawPixel(ctx, sx + 9, sy + 6, pSize, cLeg);
-            this.drawPixel(ctx, sx + 9, sy + 9 + legOff1, pSize, cLeg);
+            // Cabeça
+            ctx.fillStyle = cBody;
+            ctx.beginPath();
+            ctx.ellipse(sx + 30, sy - 18, 9, 7, -0.3, 0, Math.PI * 2);
+            ctx.fill();
             
-            this.drawPixel(ctx, sx + 21, sy + 6, pSize, cLeg);
-            this.drawPixel(ctx, sx + 21, sy + 9 + legOff2, pSize, cLeg);
+            // Focinho
+            ctx.fillStyle = cLeg;
+            ctx.beginPath();
+            ctx.ellipse(sx + 38, sy - 14, 4, 5, -0.3, 0, Math.PI * 2);
+            ctx.fill();
 
-            this.drawPixel(ctx, sx - 24, sy - 9, pSize, cHair);
-            this.drawPixel(ctx, sx - 27, sy - 6, pSize, cHair);
-            this.drawPixel(ctx, sx - 30, sy + 0 + legOff1, pSize, cHair);
+            // Olho
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(sx + 30, sy - 21, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Crina
+            ctx.fillStyle = cHair;
+            ctx.beginPath();
+            ctx.moveTo(sx + 14, sy - 10);
+            ctx.lineTo(sx + 22, sy - 24);
+            ctx.lineTo(sx + 28, sy - 22);
+            ctx.lineTo(sx + 18, sy - 8);
+            ctx.closePath();
+            ctx.fill();
+
+            // Pernas dianteiras
+            ctx.fillStyle = cLeg;
+            ctx.fillRect(sx + 10, sy + 6, 6, 18 + legOff1);
+            ctx.fillRect(sx + 20, sy + 6, 6, 18 + legOff2);
+
+            // Cauda
+            ctx.strokeStyle = cHair;
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(sx - 24, sy - 6);
+            ctx.quadraticCurveTo(sx - 36, sy - 2 + legOff1, sx - 34, sy + 12);
+            ctx.stroke();
 
         } else {
+            // Frente / Costas
             if (this.direction === 'up') {
-                this.drawPixel(ctx, sx - 18, sy + 6, pSize, cLeg);
-                this.drawPixel(ctx, sx + 15, sy + 6, pSize, cLeg);
+                ctx.fillStyle = cLeg;
+                ctx.fillRect(sx - 16, sy + 6, 6, 16);
+                ctx.fillRect(sx + 10, sy + 6, 6, 16);
             }
 
-            this.drawPixel(ctx, sx - 15, sy - 9, pSize*10, cBody);
-            this.drawPixel(ctx, sx - 12, sy - 3, pSize*8, cBelly);
+            // Corpo
+            ctx.fillStyle = cBody;
+            ctx.beginPath();
+            ctx.ellipse(sx, sy, 18, 22, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = cBelly;
+            ctx.beginPath();
+            ctx.ellipse(sx, sy, 12, 16, 0, 0, Math.PI * 2);
+            ctx.fill();
 
-            this.drawPixel(ctx, sx - 6, sy - 24, pSize*4, cBody);
+            // Cabeça
+            ctx.fillStyle = cBody;
+            ctx.beginPath();
+            ctx.arc(sx, sy - 22, 10, 0, Math.PI * 2);
+            ctx.fill();
             
             if (this.direction === 'down') {
-                this.drawPixel(ctx, sx - 6, sy - 18, pSize*4, cHair);
-                this.drawPixel(ctx, sx - 6, sy - 24, pSize, '#000');
-                this.drawPixel(ctx, sx + 3, sy - 24, pSize, '#000');
+                ctx.fillStyle = cLeg;
+                ctx.beginPath();
+                ctx.arc(sx, sy - 18, 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#000';
+                ctx.beginPath();
+                ctx.arc(sx - 4, sy - 24, 1.5, 0, Math.PI * 2);
+                ctx.arc(sx + 4, sy - 24, 1.5, 0, Math.PI * 2);
+                ctx.fill();
             } else {
-                this.drawPixel(ctx, sx - 6, sy - 24, pSize*4, cHair);
-                this.drawPixel(ctx, sx - 3, sy + 12, pSize*2, cHair);
+                ctx.fillStyle = cHair;
+                ctx.beginPath();
+                ctx.arc(sx, sy - 22, 10, 0, Math.PI * 2);
+                ctx.fill();
             }
 
-            this.drawPixel(ctx, sx - 18, sy + 6, pSize, cLeg);
-            this.drawPixel(ctx, sx + 15, sy + 6, pSize, cLeg);
+            // Pernas
+            ctx.fillStyle = cLeg;
+            if (this.direction === 'down') {
+                ctx.fillRect(sx - 16, sy + 6, 6, 16);
+                ctx.fillRect(sx + 10, sy + 6, 6, 16);
+            }
+
+            if (this.direction === 'up') {
+                ctx.strokeStyle = cHair;
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(sx, sy + 16);
+                ctx.lineTo(sx, sy + 26);
+                ctx.stroke();
+            }
         }
 
+        // Sela (só se montado)
         if (this.isMounted) {
-            this.drawPixel(ctx, sx - 9, sy - 12, pSize*6, '#8b4513');
-            this.drawPixel(ctx, sx - 3, sy - 12, pSize*2, '#d4a017');
+            ctx.fillStyle = '#8b4513';
+            if (isSide) {
+                ctx.fillRect(sx - 8, sy - 12, 16, 6);
+                ctx.fillStyle = '#d4a017';
+                ctx.fillRect(sx - 2, sy - 12, 4, 6);
+            } else {
+                ctx.fillRect(sx - 10, sy - 8, 20, 6);
+                ctx.fillStyle = '#d4a017';
+                ctx.fillRect(sx - 2, sy - 8, 4, 6);
+            }
         }
 
         ctx.restore();
