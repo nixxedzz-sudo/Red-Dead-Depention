@@ -1,5 +1,5 @@
 // ==========================================
-// player.js - Jogador (v0.6)
+// player.js - Jogador (v0.6.1 - Correções)
 // ==========================================
 
 class Player {
@@ -25,7 +25,6 @@ class Player {
 
         this.isMoving = dx !== 0 || dy !== 0;
         
-        // Física da Água (Lago)
         const inWater = isPointInPolygon(this.x, this.y, lakePolygon);
 
         if (inWater) {
@@ -55,19 +54,18 @@ class Player {
             dx /= len;
             dy /= len;
 
-            // Sistema de Colisão Simples
             let nextX = this.x + dx * speed * dt;
             let nextY = this.y + dy * speed * dt;
 
-            // Bloqueia se colidir com casas (se não estiver montado)
-            if (!state.mounted && !this.checkCollision(nextX, this.y)) {
+            // Colisão
+            if (!state.mounted) {
+                if (!this.checkCollision(nextX, this.y)) this.x = nextX;
+                if (!this.checkCollision(this.x, nextY)) this.y = nextY;
+            } else {
                 this.x = nextX;
-            }
-            if (!state.mounted && !this.checkCollision(this.x, nextY)) {
                 this.y = nextY;
             }
 
-            // Limites do mapa
             this.x = Math.max(20, Math.min(WORLD.width - 20, this.x));
             this.y = Math.max(20, Math.min(WORLD.height - 20, this.y));
 
@@ -87,9 +85,10 @@ class Player {
     }
 
     checkCollision(nx, ny) {
-        // Colisão com casas
+        // Colisão justa: ignora o topo do telhado, foca na base da casa
         for (const h of houses) {
-            if (nx > h.x - 10 && nx < h.x + h.w + 10 && ny > h.y - 10 && ny < h.y + h.h + 10) {
+            const houseBaseY = h.y + h.h * 0.3;
+            if (nx > h.x - 5 && nx < h.x + h.w + 5 && ny > houseBaseY && ny < h.y + h.h + 5) {
                 return true;
             }
         }
@@ -99,14 +98,12 @@ class Player {
     draw(ctx, camX, camY, mounted) {
         const sx = Math.round(this.x - camX);
         const sy = Math.round(this.y - camY);
-        
-        // Efeito de "degrau" na água (afunda 10px)
         const inWater = isPointInPolygon(this.x, this.y, lakePolygon);
         const drawY = mounted ? sy - 15 : (inWater ? sy + 10 : sy);
         
         ctx.save();
 
-        // Sombra (não desenha na água)
+        // Sombra
         if (!inWater) {
             ctx.fillStyle = 'rgba(0,0,0,0.35)';
             ctx.beginPath();
@@ -138,7 +135,7 @@ class Player {
                 ctx.fillRect(sx + 6, drawY + 12, 6, 10);
             }
 
-            // Braços (Balançando ao andar)
+            // Braços
             if (!mounted) {
                 ctx.fillStyle = cCoat;
                 if (this.direction === 'down') {
@@ -156,7 +153,6 @@ class Player {
             ctx.roundRect(sx - 12, drawY - 8, 24, 26, 4);
             ctx.fill();
             
-            // Sombra do corpo
             ctx.fillStyle = cShadow;
             ctx.beginPath();
             ctx.roundRect(sx - 12, drawY - 8, 6, 26, 4);
@@ -178,7 +174,7 @@ class Player {
             ctx.arc(sx, drawY - 16, 10, 0, Math.PI * 2);
             ctx.fill();
 
-            // Rosto (só para baixo)
+            // Rosto
             if (this.direction === 'down') {
                 ctx.fillStyle = '#1a1a1a';
                 ctx.fillRect(sx - 5, drawY - 18, 2, 3);
@@ -195,7 +191,7 @@ class Player {
             ctx.fillRect(sx - 8, drawY - 32, 16, 10);
         } 
         else {
-            // Lados (Esquerda / Direita)
+            // Lados
             ctx.fillStyle = cPants;
             if (!mounted) {
                 if (this.direction === 'right') {
@@ -210,7 +206,7 @@ class Player {
                 ctx.fillRect(sx + 4, drawY + 12, 6, 10);
             }
 
-            // Braço (um só, pois o outro está atrás)
+            // Braço
             if (!mounted) {
                 ctx.fillStyle = cCoat;
                 const armOff = (this.direction === 'right') ? -legOffset : legOffset;
