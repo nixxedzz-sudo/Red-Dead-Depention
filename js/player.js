@@ -1,9 +1,13 @@
+// ==========================================
+// player.js - Jogador (v0.4)
+// ==========================================
+
 class Player {
     constructor(x, y) {
         this.x = x;
         this.y = y;
         this.speed = 180;
-        this.runSpeed = 300; // Corrida um pouco mais lenta para equilibrar
+        this.runSpeed = 300;
         this.direction = 'down';
         this.animTimer = 0;
         this.animFrame = 0;
@@ -29,8 +33,7 @@ class Player {
             this.wetness = 100;
             this.isWet = true;
         } else if (this.isWet) {
-            // Seca em ~3.5 segundos (bem mais rápido)
-            this.wetness -= 30 * dt;
+            this.wetness -= 30 * dt; // Seca em ~3.3 segundos
             if (this.wetness <= 0) {
                 this.wetness = 0;
                 this.isWet = false;
@@ -80,57 +83,78 @@ class Player {
         
         ctx.save();
 
-        // Sombra
+        // Sombra no chão
         ctx.fillStyle = 'rgba(0,0,0,0.35)';
         ctx.beginPath();
         ctx.ellipse(sx, sy + 20, 16, 6, 0, 0, Math.PI * 2);
         ctx.fill();
 
+        // Animação de pernas
         const legOffset = (this.animFrame === 1 || this.animFrame === 3) ? 3 : 0;
         
-        // Cores base (roupas)
-        let coatColor = '#5c3a1e';
-        let pantsColor = '#2a1a0a';
+        // Cores base das roupas
+        let coatMain = '#5c3a1e';    // Casaco principal
+        let coatShadow = '#4a2e15';  // Sombra do casaco
+        let pantsColor = '#2a1a0a';  // Calça
+        let scarfColor = '#a02c2c';  // Lenço vermelho
         
-        // Se estiver molhado, aplica o filtro azul apenas nessas cores
+        // Se estiver molhado, aplica o tom azulado
         if (this.isWet) {
-            coatColor = '#2b4b6b'; // Azul escuro (roupa molhada)
-            pantsColor = '#1a2b3b'; // Calça azulada
+            coatMain = '#2b4b6b';
+            coatShadow = '#1a2b3b';
+            pantsColor = '#1a2b3b';
+            scarfColor = '#5a1a1a';
         }
 
-        ctx.fillStyle = coatColor;
-
+        // Desenha o corpo dependendo da direção
         if (this.direction === 'down' || this.direction === 'up') {
-            // Corpo
+            // Corpo (com sombreamento lateral)
+            ctx.fillStyle = coatMain;
             ctx.fillRect(sx - 12, drawY - 8, 24, 26);
             
+            // Sombra lateral (dá volume)
+            ctx.fillStyle = coatShadow;
+            ctx.fillRect(sx - 12, drawY - 8, 6, 26); // Sombra na esquerda
+
             // Cinto
             ctx.fillStyle = '#3a2410';
             ctx.fillRect(sx - 12, drawY + 10, 24, 4);
+            // Fivela
             ctx.fillStyle = this.isWet ? '#a0a0a0' : '#d4a017';
             ctx.fillRect(sx - 3, drawY + 10, 6, 4);
 
-            // Cabeça
+            // Lenço no pescoço
+            ctx.fillStyle = scarfColor;
+            ctx.fillRect(sx - 8, drawY - 4, 16, 5);
+
+            // Cabeça (pele)
             ctx.fillStyle = '#e8b88a';
             ctx.beginPath();
             ctx.arc(sx, drawY - 16, 10, 0, Math.PI * 2);
             ctx.fill();
 
+            // Rosto (só se for para baixo)
             if (this.direction === 'down') {
+                // Olhos
                 ctx.fillStyle = '#1a1a1a';
                 ctx.fillRect(sx - 5, drawY - 18, 2, 3);
                 ctx.fillRect(sx + 3, drawY - 18, 2, 3);
+                // Bigode
                 ctx.fillStyle = '#4a2a10';
                 ctx.fillRect(sx - 5, drawY - 12, 10, 2);
             }
 
-            // Chapéu
+            // Chapéu (com aba e copa)
             ctx.fillStyle = '#4a2a10';
             ctx.beginPath();
             ctx.ellipse(sx, drawY - 22, 16, 5, 0, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillRect(sx - 8, drawY - 30, 16, 9);
+            ctx.fillRect(sx - 8, drawY - 32, 16, 10);
             
+            // Fita do chapéu
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(sx - 8, drawY - 24, 16, 3);
+
             // Pernas
             ctx.fillStyle = pantsColor;
             if (!mounted) {
@@ -142,14 +166,22 @@ class Player {
             }
         } 
         else {
-            // Lados
+            // Lados (Esquerda / Direita)
+            // Corpo mais fino
+            ctx.fillStyle = coatMain;
             ctx.fillRect(sx - 8, drawY - 8, 16, 26);
             
-            ctx.fillStyle = '#4a2e15';
+            // Braço na frente (com sombra)
+            ctx.fillStyle = coatShadow;
             ctx.fillRect(sx - 6, drawY - 4, 8, 16);
 
+            // Cinto
             ctx.fillStyle = '#3a2410';
             ctx.fillRect(sx - 8, drawY + 10, 16, 4);
+
+            // Lenço
+            ctx.fillStyle = scarfColor;
+            ctx.fillRect(sx - 6, drawY - 4, 12, 4);
 
             // Cabeça
             ctx.fillStyle = '#e8b88a';
@@ -157,6 +189,7 @@ class Player {
             ctx.arc(sx, drawY - 16, 10, 0, Math.PI * 2);
             ctx.fill();
 
+            // Olho (só um, pois é de lado)
             ctx.fillStyle = '#1a1a1a';
             if (this.direction === 'right') {
                 ctx.fillRect(sx + 4, drawY - 18, 2, 3);
@@ -164,12 +197,14 @@ class Player {
                 ctx.fillRect(sx - 6, drawY - 18, 2, 3);
             }
 
+            // Chapéu de lado (aba mais larga)
             ctx.fillStyle = '#4a2a10';
             ctx.beginPath();
             ctx.ellipse(sx, drawY - 22, 18, 5, 0, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillRect(sx - 8, drawY - 30, 16, 9);
+            ctx.fillRect(sx - 8, drawY - 32, 16, 10);
 
+            // Pernas (animação de lado)
             ctx.fillStyle = pantsColor;
             if (!mounted) {
                 if (this.direction === 'right') {
