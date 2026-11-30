@@ -46,7 +46,6 @@ class Horse {
         ctx.scale(flip, 1);
         ctx.translate(-sx, -sy);
 
-        // Sombra
         ctx.fillStyle = 'rgba(0,0,0,0.4)';
         ctx.beginPath();
         ctx.ellipse(sx, sy + 20, 28, 8, 0, 0, Math.PI * 2);
