@@ -1,19 +1,15 @@
 // ==========================================
-// main.js - Loop Principal (v0.4)
+// main.js - Loop Principal (v0.6)
 // ==========================================
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
-// Elementos do HUD
 const staminaFill = document.getElementById('stamina-fill');
 const wetFill = document.getElementById('wet-fill');
 const wetRow = document.getElementById('wet-row');
 
-// Câmera
 const camera = { x: 0, y: 0 };
-
-// Estado Global
 const state = {
     keys: {},
     mounted: false,
@@ -23,11 +19,9 @@ const state = {
     time: 0
 };
 
-// Instâncias
-const player = new Player(550, 900);
-const horse = new Horse(650, 900);
+const player = new Player(700, 700);
+const horse = new Horse(750, 700);
 
-// Redimensionamento
 function resize() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
@@ -35,7 +29,6 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-// Controles
 window.addEventListener('keydown', (e) => {
     const key = e.key.toLowerCase();
     state.keys[key] = true;
@@ -60,7 +53,6 @@ window.addEventListener('keyup', (e) => {
     state.keys[e.key.toLowerCase()] = false;
 });
 
-// Loop
 let lastTime = performance.now();
 
 function gameLoop(now) {
@@ -68,7 +60,7 @@ function gameLoop(now) {
     lastTime = now;
     state.time += dt;
 
-    // Lógica
+    // Atualiza a lógica
     player.update(dt, state);
     horse.update(dt, player.isMoving, state.mounted, player.direction);
 
@@ -80,33 +72,22 @@ function gameLoop(now) {
     camera.x = Math.max(0, Math.min(WORLD.width - canvas.width, camera.x));
     camera.y = Math.max(0, Math.min(WORLD.height - canvas.height, camera.y));
 
-    // Renderização
+    // Renderiza
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     
     drawGround(ctx, camera.x, camera.y);
     drawGrassTufts(ctx, camera.x, camera.y);
+    drawLake(ctx, camera.x, camera.y, state.time);
 
-    for (const w of waterAreas) {
-        drawWater(ctx, w, camera.x, camera.y, state.time);
-    }
+    for (const h of houses) drawHouse(ctx, h, camera.x, camera.y);
+    for (const r of rocks) drawRock(ctx, r, camera.x, camera.y);
+    for (const t of trees) drawTree(ctx, t, camera.x, camera.y);
 
-    for (const h of houses) {
-        drawHouse(ctx, h, camera.x, camera.y);
-    }
-    for (const r of rocks) {
-        drawRock(ctx, r, camera.x, camera.y);
-    }
-    for (const t of trees) {
-        drawTree(ctx, t, camera.x, camera.y);
-    }
-
-    // Entidades (Cavalo desenhado antes do player para ficar atrás)
     horse.draw(ctx, camera.x, camera.y);
     player.draw(ctx, camera.x, camera.y, state.mounted);
 
-    // HUD
+    // Atualiza HUD e Minimapa
     staminaFill.style.width = (state.stamina / state.maxStamina * 100) + '%';
-    
     if (player.isWet) {
         wetRow.style.display = 'flex';
         wetFill.style.width = player.wetness + '%';
@@ -114,10 +95,11 @@ function gameLoop(now) {
         wetRow.style.display = 'none';
     }
 
+    drawMinimap(player, horse, camera.x, camera.y);
+
     requestAnimationFrame(gameLoop);
 }
 
-// Início
 generateScenery();
 document.getElementById('loading').style.display = 'none';
 requestAnimationFrame(gameLoop);
