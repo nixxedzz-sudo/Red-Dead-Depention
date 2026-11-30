@@ -1,5 +1,5 @@
 // ==========================================
-// horse.js - Cavalo (v0.6)
+// horse.js - Cavalo (v0.6.1 - Correção de Animação)
 // ==========================================
 
 class Horse {
@@ -11,12 +11,18 @@ class Horse {
         this.animFrame = 0;
         this.isMounted = false;
         this.direction = 'right';
+        this.isMoving = false;
     }
 
-    update(dt, isMoving, mounted, playerDir) {
-        if (mounted) this.direction = playerDir;
+    update(dt, playerMoving, mounted, playerDir) {
+        if (mounted) {
+            this.direction = playerDir;
+            this.isMoving = playerMoving;
+        } else {
+            this.isMoving = false;
+        }
 
-        if (isMoving) {
+        if (this.isMoving) {
             this.animTimer += dt;
             const animSpeed = mounted ? 0.1 : 0.2;
             if (this.animTimer > animSpeed) {
@@ -41,7 +47,6 @@ class Horse {
         ctx.scale(flip, 1);
         ctx.translate(-sx, -sy);
 
-        // Sombra
         ctx.fillStyle = 'rgba(0,0,0,0.4)';
         ctx.beginPath();
         ctx.ellipse(sx, sy + 20, 28, 8, 0, 0, Math.PI * 2);
@@ -58,7 +63,7 @@ class Horse {
         let cHair = '#2a1a0a';
 
         if (isSide) {
-            // Pernas traseiras (Animadas)
+            // Pernas traseiras (animadas)
             ctx.fillStyle = cLeg;
             ctx.fillRect(sx - 20, sy + 6, 6, 18 + legOff2);
             ctx.fillRect(sx - 8, sy + 6, 6, 18 + legOff1);
@@ -69,7 +74,6 @@ class Horse {
             ctx.ellipse(sx, sy, 24, 16, 0, 0, Math.PI * 2);
             ctx.fill();
             
-            // Barriga clara
             ctx.fillStyle = cBelly;
             ctx.beginPath();
             ctx.ellipse(sx, sy + 5, 18, 10, 0, 0, Math.PI * 2);
@@ -103,7 +107,7 @@ class Horse {
             ctx.arc(sx + 30, sy - 21, 1.5, 0, Math.PI * 2);
             ctx.fill();
 
-            // Crina e Topete (Para não parecer calvo)
+            // Crina e Topete
             ctx.fillStyle = cHair;
             ctx.beginPath();
             ctx.moveTo(sx + 14, sy - 10);
@@ -112,12 +116,12 @@ class Horse {
             ctx.lineTo(sx + 18, sy - 8);
             ctx.closePath();
             ctx.fill();
-            // Topete
+            
             ctx.beginPath();
             ctx.arc(sx + 26, sy - 26, 4, 0, Math.PI * 2);
             ctx.fill();
 
-            // Pernas dianteiras (Animadas)
+            // Pernas dianteiras (animadas)
             ctx.fillStyle = cLeg;
             ctx.fillRect(sx + 10, sy + 6, 6, 18 + legOff1);
             ctx.fillRect(sx + 20, sy + 6, 6, 18 + legOff2);
@@ -167,7 +171,6 @@ class Horse {
                 ctx.arc(sx + 4, sy - 24, 1.5, 0, Math.PI * 2);
                 ctx.fill();
                 
-                // Topete Frontal
                 ctx.fillStyle = cHair;
                 ctx.beginPath();
                 ctx.arc(sx, sy - 28, 5, 0, Math.PI * 2);
