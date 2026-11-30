@@ -1,5 +1,5 @@
 // ==========================================
-// main.js - Loop Principal (v0.6.1)
+// main.js - Loop Principal (v0.6.2 - Spawn Seguro)
 // ==========================================
 
 const canvas = document.getElementById('gameCanvas');
@@ -19,8 +19,9 @@ const state = {
     time: 0
 };
 
-const player = new Player(700, 700);
-const horse = new Horse(750, 700);
+// NOVO SPAWN: Meio do mapa, longe de casas e do lago (área aberta)
+const player = new Player(1200, 800);
+const horse = new Horse(1250, 800);
 
 function resize() {
     canvas.width = window.innerWidth;
@@ -35,12 +36,13 @@ window.addEventListener('keydown', (e) => {
 
     if (key === 'e') {
         const dist = Math.hypot(player.x - horse.x, player.y - horse.y);
-        if (dist < 80) {
+        if (dist < 100) { // Aumentei um pouco a distância para facilitar
             state.mounted = !state.mounted;
             horse.isMounted = state.mounted;
             if (!state.mounted) {
-                player.x = horse.x + 40;
-                player.y = horse.y;
+                // Ao desmontar, o jogador desce para o lado de baixo do cavalo
+                player.x = horse.x;
+                player.y = horse.y + 40;
             }
         }
     }
@@ -95,7 +97,6 @@ function gameLoop(now) {
         wetRow.style.display = 'none';
     }
 
-    // Minimapa (sem parâmetros de câmera, agora é global)
     drawMinimap(player, horse);
 
     requestAnimationFrame(gameLoop);
